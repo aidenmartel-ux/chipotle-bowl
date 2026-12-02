@@ -29,6 +29,12 @@ app.innerHTML = `
     <p class="help">Open in a desktop browser tab. WASD follows the mouse <span>·</span> Space jumps or swims up <span>·</span> Shift sprints <span>·</span> Esc pauses</p>
     <div class="roadmap-note">Mine with left click, collect the falling blocks, choose an eight-slot hotbar slot with 1–8 or the wheel, then place with right click.</div>
   </section>
+  <section class="welcome-message" id="welcome-message" aria-label="World welcome" aria-live="polite">
+    <h2 lang="es">¡Bienvenido a Chipotle Bowl!</h2>
+    <div class="welcome-spanish" lang="es"><p>Es básicamente Minecraft, pero todos los objetos están en español.</p><p>¡Disfruta del juego!</p></div>
+    <p class="welcome-translation-label">TRANSLATION</p>
+    <div class="welcome-english" lang="en"><p>Welcome to Chipotle Bowl!</p><p>It's basically Minecraft, but all the items are in Spanish. Enjoy the game!</p></div>
+  </section>
   <div class="crosshair" id="crosshair" aria-hidden="true"></div>
   <div class="mine-progress" id="mine-progress" role="progressbar" aria-label="Mining progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
   <div class="block-palette" id="block-palette" aria-label="Eight-slot hotbar">
@@ -68,6 +74,7 @@ const seedInput = document.querySelector<HTMLInputElement>('#seed')!
 const summary = document.querySelector<HTMLElement>('#world-summary')!
 const coordinates = document.querySelector<HTMLElement>('#coordinates')!
 const play = document.querySelector<HTMLButtonElement>('#play')!
+const welcomeMessage = document.querySelector<HTMLElement>('#welcome-message')!
 const inventoryPanel = document.querySelector<HTMLElement>('#inventory-panel')!
 const inventoryClose = document.querySelector<HTMLButtonElement>('#inventory-close')!
 const inventoryTitle = document.querySelector<HTMLElement>('#inventory-title')!
@@ -91,6 +98,8 @@ const craftOutput = document.querySelector<HTMLButtonElement>('#craft-output')!
 const mineProgress = document.querySelector<HTMLElement>('#mine-progress')!
 let game: Game | undefined
 let hasPlayed = false
+let welcomePending = false
+let welcomeTimer = 0
 let inventoryOpen = false
 let chestOpen = false
 let craftingStation: 2 | 3 = 2
@@ -245,7 +254,21 @@ function closeInventoryAndResume(): void {
   game?.requestStart()
 }
 
+function hideWelcome(): void {
+  window.clearTimeout(welcomeTimer)
+  welcomeTimer = 0
+  welcomeMessage.classList.remove('visible')
+}
+
+function showWelcome(): void {
+  hideWelcome()
+  welcomeMessage.classList.add('visible')
+  welcomeTimer = window.setTimeout(hideWelcome, 5700)
+}
+
 function start(seed: string): void {
+  hideWelcome()
+  welcomePending = false
   try {
     game?.dispose()
     game = undefined
@@ -258,7 +281,12 @@ function start(seed: string): void {
       (active) => {
         app!.classList.toggle('playing', active)
         if (!active && game) summary.textContent = game.summary
+        if (!active) hideWelcome()
         if (active) {
+          if (welcomePending) {
+            welcomePending = false
+            showWelcome()
+          }
           inventoryOpen = false
           app!.classList.remove('inventory-open')
           inventoryPanel.setAttribute('aria-hidden', 'true')
@@ -331,6 +359,7 @@ function start(seed: string): void {
         mineProgress.querySelector<HTMLElement>('span')!.style.width = `${percentage}%`
       },
     )
+    welcomePending = true
     summary.textContent = game.summary
     summary.classList.remove('error')
   } catch (error) {

@@ -29,6 +29,16 @@ button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
 .play-button span { font-size: 20px; font-weight: 400; }
 .world-summary { margin-top: 17px; color: #d7e9c2; font-size: 11px; line-height: 1.5; }
 .world-summary.error { color: #ffb5a8; }
+.welcome-message { display: none; position: fixed; z-index: 3; left: 50%; top: 50%; width: min(740px, calc(100vw - 24px)); max-height: calc(100dvh - 20px); transform: translate(-50%, -50%); padding: clamp(18px, 3vw, 32px); overflow: hidden; border: 1px solid #e8bb67aa; background: #102832dd; box-shadow: 0 12px 40px #0008; text-align: center; pointer-events: none; }
+.welcome-message.visible { display: block; animation: welcome-appear 5.7s ease-in-out both; }
+.welcome-message h2 { margin: 0 0 clamp(12px, 2vh, 22px); color: #f4c967; font: 900 clamp(25px, 4vw, 48px)/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: -.045em; text-shadow: 3px 3px 0 #5b3d21, 0 3px 12px #000; }
+.welcome-spanish { color: #fff; font-size: clamp(14px, 2vw, 20px); line-height: 1.4; text-shadow: 0 2px 6px #000; }
+.welcome-spanish p, .welcome-english p { margin: 0 0 .6em; }
+.welcome-translation-label { margin: clamp(14px, 2.5vh, 24px) 0 8px; color: #aab4b8; font: 700 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .2em; text-shadow: 0 1px 4px #000; }
+.welcome-english { color: #d2dadd; font-size: clamp(12px, 1.5vw, 15px); line-height: 1.45; text-shadow: 0 1px 5px #000; }
+.welcome-english p:last-child, .welcome-spanish p:last-child { margin-bottom: 0; }
+@keyframes welcome-appear { 0% { opacity: 0; } 10% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-height: 520px) { .welcome-message { padding: 12px 18px; } .welcome-message h2 { font-size: 22px; margin-bottom: 8px; } .welcome-spanish { font-size: 13px; line-height: 1.25; } .welcome-english { font-size: 11px; line-height: 1.25; } .welcome-translation-label { margin: 8px 0 5px; } }
 .help { margin-top: 30px; font-size: 11px; color: #eef2e9; }
 .help span { padding: 0 7px; color: #cde98b; }
 .roadmap-note { margin-top: 17px; border-left: 2px solid #cde98b; padding-left: 11px; color: #c5d5cd; font-size: 10px; line-height: 1.5; }
