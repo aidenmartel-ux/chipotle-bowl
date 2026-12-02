@@ -1,16 +1,16 @@
 # Chipotle Bowl — Build Progress
 
 Updated: 2026-12-02
-Current milestone: Bilingual world-entry welcome (local checkpoint)
+Current milestone: Bilingual world-entry welcome (public release)
 Preserved development-history commit: `e6599ea` (world-edit save capacity); matching initial GitHub release snapshot: `7a6a93e`.
 Release branch: `presentation-release` tracks GitHub `main`; public Vercel production is live. Use `git log -1` for its newest release checkpoint.
-Recovery checkpoint: 2026-12-02 typecheck, 164 tests, production build, focused Chrome welcome behavior and small-screen fit, and full production-preview gameplay smoke passed with zero page or console errors. Earlier deep-water, save-cap, fall, and spawn routes also passed. Unrelated user files remain untouched; this welcome change has not been pushed or deployed.
+Recovery checkpoint: 2026-12-02 typecheck, 164 tests, production build, focused Chrome welcome behavior and small-screen fit, full production-preview gameplay smoke, and focused public Vercel welcome QA passed with zero page or console errors. Earlier deep-water, save-cap, fall, and spawn routes also passed. Unrelated user files remain untouched.
 Development status: green for automated demo paths; physical Escape, mouse feel, and long-session observation remain owner checks. The owner accepts 30 FPS and does not want more frame-rate tuning now.
 
 ## 2026-12-02 bilingual world-entry welcome
 
 - A single centered welcome overlay shows the requested Spanish title and message in gold and white, followed by a muted **TRANSLATION** label and smaller English text. It uses existing fonts and CSS, with no image or dependency addition. The overlay is armed when a world is constructed and appears only after the first successful pointer lock for that load. Its 5.7-second animation fades in and out; pausing clears it, and Resume does not restart it. `pointer-events: none` leaves gameplay input available. Loading the same saved world again arms a fresh welcome.
-- Focused Chrome QA verified exact text, fresh and saved-world entry, movement while visible, fade, no repeat on Resume, one overlay element, and a complete fit at 375 × 600. A desktop screenshot was visually inspected for hierarchy and readability. Typecheck, all 164 automated tests, production build, and the full Chrome gameplay smoke against production preview passed with zero page/console errors. Browser automation cannot certify subjective readability or physical Escape feel. This is a local-only change pending owner authorization to publish.
+- Focused Chrome QA verified exact text, fresh and saved-world entry, movement while visible, fade, no repeat on Resume, one overlay element, and a complete fit at 375 × 600. A desktop screenshot was visually inspected for hierarchy and readability. Typecheck, all 164 automated tests, production build, and the full Chrome gameplay smoke against production preview passed with zero page/console errors. Owner authorized publishing commit `34211a0`; Vercel reported success and served its matching CSS/JS. The focused Chrome welcome route passed again on the public URL with zero browser errors. Browser automation cannot certify subjective readability or physical Escape feel.
 
 ## 2026-12-02 public release and start-flow polish
 
