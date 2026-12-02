@@ -8,6 +8,7 @@ import { bedDirectionFromYaw, bedHeadCell, bedHeight, bedPartner, isBedBlock, re
 import { BLOCK_NAMES, BlockId, type SolidBlock } from '../world/blocks'
 import { DroppedBlock } from '../entities/DroppedBlock'
 import { MobSystem } from '../entities/MobSystem'
+import { ElEmpleado } from '../entities/ElEmpleado'
 import { MOB_DROPS, MOB_NAMES } from '../entities/MobLoot'
 import { attackDamage } from '../entities/CombatRules'
 import { Hotbar, type HotbarView, type ItemStack } from '../items/Hotbar'
@@ -24,6 +25,7 @@ import { createTextureAtlas } from '../render/TextureAtlas'
 import { LanternIndex } from '../render/LanternIndex'
 import { DropInstances } from '../render/DropInstances'
 import { MobVisuals } from '../render/MobVisuals'
+import { EmpleadoVisual } from '../render/EmpleadoVisual'
 import { LootVisuals } from '../render/LootVisuals'
 import { GroundCover } from '../render/GroundCover'
 import { CHEST_SLOTS, MAX_CHESTS, MAX_DROPS, MAX_EDITS, SaveStore, needsPeriodicSave, type SaveData, type SavedLoot } from '../persistence/SaveStore'
@@ -65,6 +67,8 @@ export class Game {
   private readonly mobVisuals = new MobVisuals(this.scene)
   private readonly lootVisuals = new LootVisuals(this.scene)
   private readonly mobs: MobSystem
+  private readonly follower: ElEmpleado
+  private readonly followerVisual: EmpleadoVisual
   private attackCooldown = 0
   private readonly atlas = createTextureAtlas()
   private readonly material = [
@@ -205,6 +209,9 @@ export class Game {
     }
     performance.mark('chipotle-meshes-ready')
     this.world.consumeDirtyChunks()
+    this.follower = new ElEmpleado(this.world, seed, this.player.position, this.yaw,
+      (x, z) => this.meshes.has(chunkKey(chunkCoordinate(x), chunkCoordinate(z))))
+    this.followerVisual = new EmpleadoVisual(this.scene)
 
     const outlineBox = new THREE.BoxGeometry(1.006, 1.006, 1.006)
     this.targetOutline = new THREE.LineSegments(
@@ -376,6 +383,7 @@ export class Game {
     for (const light of this.lanternLights) this.scene.remove(light)
     this.dropInstances.dispose()
     this.mobVisuals.dispose()
+    this.followerVisual.dispose()
     this.lootVisuals.dispose()
     this.groundCover.dispose()
     this.targetOutline.geometry.dispose()
@@ -920,6 +928,7 @@ export class Game {
         }
         if (this.survival.update(1 / 60, sprinting)) this.scheduleSave()
         const damage = this.mobs.update(1 / 60, this.player.position, this.clock.lighting.night)
+        this.follower.update(1 / 60, this.player.position, this.yaw, this.pitch)
         if (damage && this.survival.damage(damage)) {
           if (this.survival.health === 0) this.handleDeath()
           else this.scheduleSave()
@@ -961,6 +970,8 @@ export class Game {
     this.dropTime += delta
     this.dropInstances.update(this.drops, this.dropTime)
     this.mobVisuals.update(this.mobs.mobs.values(), delta)
+    const follower = this.follower.state
+    this.followerVisual.update(follower, !!follower && this.meshes.has(chunkKey(chunkCoordinate(follower.x), chunkCoordinate(follower.z))))
     this.lootVisuals.update(this.loot, this.dropTime)
     this.renderer.render(this.scene, this.camera)
     this.animationId = requestAnimationFrame(this.tick)
