@@ -1,11 +1,16 @@
 # Chipotle Bowl — Build Progress
 
 Updated: 2026-12-02
-Current milestone: Save-safe world-edit capacity and presentation release
-Previous verified gameplay commit: `24325c8` (dropped-block save capacity)
-Latest local Git checkpoint before this slice: `24325c8`; presentation push and deployment pending.
+Current milestone: Presentation release
+Verified gameplay commit: `e6599ea` (world-edit save capacity); matching GitHub release snapshot: `7a6a93e`.
+Latest local Git checkpoint: `e6599ea` on the preserved development-history branch; `presentation-release` tracks GitHub `main`. Vercel deployment is pending a connected account.
 Recovery checkpoint: 2026-12-02 typecheck, 163 tests, production build, focused Chrome 100,000-edit capacity route, four-case drop-cap mining, mined-hole safe spawn/reload, dry/water/fatal falls, and final full gameplay smoke passed with zero page or console errors. Unrelated user files remain untouched.
 Development status: green for automated demo paths; physical Escape, mouse feel, and long-session observation remain owner checks. The owner accepts 30 FPS and does not want more frame-rate tuning now.
+
+## 2026-12-02 presentation publishing status
+
+- The verified source tree was pushed to `aidenmartel-ux/chipotle-bowl` on GitHub `main` as snapshot `7a6a93e`; its tree is byte-for-byte identical to tested local checkpoint `e6599ea`. GitHub rejected the original history because its commits contain an email address protected by the account privacy setting. A new no-reply-email root commit published the same files without rewriting or deleting the original local history, which remains on local `main`. Future release work should use local `presentation-release`, which tracks remote `main`.
+- The repository has no existing Vercel project config or CLI authentication in this workspace. A Vercel connection was suggested; production deployment and a public gameplay URL remain unverified until that connection is available. No claim of live Vercel QA is made.
 
 ## 2026-12-02 world-edit save limit
 
@@ -288,7 +293,7 @@ The 20 scoped foundation and demo-readiness steps completed in this pass were: (
 - See `docs/decisions/0001-world-grid.md` for coordinate, chunk, and rendering choices.
 - See `docs/decisions/0002-character-physics.md` for fixed-step collision choices.
 - See `docs/decisions/0003-hotbar-and-drops.md` for the eight-slot rule and physical drops.
-- Keep all work local. The configured `origin` remote has not been used for push or deployment.
+- Keep Vercel deployment status separate from GitHub source publishing; the GitHub release snapshot is public, while production hosting awaits a connected Vercel account.
 
 ## Known issues / deferred features
 
