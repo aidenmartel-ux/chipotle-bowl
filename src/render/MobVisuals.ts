@@ -30,6 +30,7 @@ export class MobVisuals {
       }
       group.position.set(mob.x, mob.y, mob.z)
       group.rotation.y = -mob.heading - Math.PI / 2
+      if (mob.kind === 'sheep') this.animateSheep(group, mob)
     }
     for (const [id, group] of this.groups) if (!visible.has(id)) {
       this.scene.remove(group)
@@ -69,6 +70,27 @@ export class MobVisuals {
     })
     mesh.instanceMatrix.needsUpdate = true
     group.add(mesh)
+  }
+
+  private animateSheep(group: THREE.Group, mob: Mob): void {
+    const legs = group.getObjectByName('legs') as THREE.InstancedMesh
+    const hooves = group.getObjectByName('hooves') as THREE.InstancedMesh
+    const transform = new THREE.Object3D()
+    for (let index = 0; index < 4; index++) {
+      const x = index < 2 ? -0.41 : 0.41
+      const z = index % 2 === 0 ? -0.19 : 0.31
+      const stride = mob.moving ? Math.sin(mob.phase * 8 + (index === 0 || index === 3 ? 0 : Math.PI)) * 0.10 : 0
+      transform.position.set(x, 0.31, z + stride)
+      transform.scale.set(0.22, 0.62, 0.22)
+      transform.updateMatrix()
+      legs.setMatrixAt(index, transform.matrix)
+      transform.position.set(x, 0.10 + (mob.moving ? Math.max(0, stride) * 0.16 : 0), z + stride)
+      transform.scale.set(0.24, 0.20, 0.25)
+      transform.updateMatrix()
+      hooves.setMatrixAt(index, transform.matrix)
+    }
+    legs.instanceMatrix.needsUpdate = true
+    hooves.instanceMatrix.needsUpdate = true
   }
 
   private create(kind: Mob['kind']): THREE.Group {

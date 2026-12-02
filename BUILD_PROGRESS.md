@@ -4,8 +4,13 @@ Updated: 2026-12-02
 Current milestone: Welcome controls and passive-animal movement (local development)
 Preserved development-history commit: `e6599ea` (world-edit save capacity); matching initial GitHub release snapshot: `7a6a93e`.
 Release branch: `presentation-release` tracks GitHub `main`; public Vercel production is live. Use `git log -1` for its newest release checkpoint.
-Recovery checkpoint: 2026-12-02 typecheck, 164 tests, production build, focused Chrome welcome behavior and small-screen fit, full production-preview gameplay smoke, and focused public Vercel welcome QA passed with zero page or console errors. Earlier deep-water, save-cap, fall, and spawn routes also passed. Unrelated user files remain untouched.
+Recovery checkpoint: 2026-12-02 local `41e4bef` for welcome controls; sheep movement repair verified with typecheck, 166 tests, production build, and focused Chrome natural-motion trace (400 samples, 2.08 blocks traveled, no browser errors). Public Vercel still serves the earlier published build. Unrelated user files remain untouched.
 Development status: green for automated demo paths; physical Escape, mouse feel, and long-session observation remain owner checks. The owner accepts 30 FPS and does not want more frame-rate tuning now.
+
+## 2026-12-02 sheep movement repair, Phase 2
+
+- A regression reproduced sheep descending while their collision footprint still overlapped the higher terrain block. Vertical support now uses that same footprint; ordinary uphill, downhill, mined-floor, bed, and corner tests still pass. Sheep now occasionally idle and their four legs animate only while walking. Damage and wool/mutton death drops remain unchanged.
+- Typecheck, 166 automated tests, and production build passed. Isolated Chrome captured a naturally spawned sheep for 400 simulation samples: 2.08 blocks traveled, maximum turn step 0.025 radians, no browser errors. That route did not force a slope or water encounter; the constructed edge is covered by a focused unit regression. Physical movement appearance remains owner review. Local-only phase checkpoint pending commit; no save format or dependency change.
 
 ## 2026-12-02 welcome controls, Phase 1
 

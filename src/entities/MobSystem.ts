@@ -6,7 +6,7 @@ import { bedHeight, isBedBlock } from '../world/BedBlocks'
 import { raycastBlocks } from '../player/BlockInteraction'
 
 export type MobKind = 'sheep' | 'zombie'
-export type Mob = { id: string; kind: MobKind; x: number; y: number; z: number; health: number; phase: number; attackDelay: number; heading: number; desiredHeading: number; turnTime: number }
+export type Mob = { id: string; kind: MobKind; x: number; y: number; z: number; health: number; phase: number; attackDelay: number; heading: number; desiredHeading: number; turnTime: number; idleTime?: number; moving?: boolean; hurtTime?: number }
 export type MobHit = { mob: Mob; killed: boolean }
 const MAX_MOBS = 12
 const MOB_RADIUS = 0.3
@@ -39,6 +39,7 @@ export class MobSystem {
       const distance = Math.hypot(mob.x - player.x, mob.z - player.z)
       if (distance > 42 || mob.kind === 'zombie' && !night) { this.mobs.delete(id); continue }
       mob.attackDelay = Math.max(0, mob.attackDelay - dt)
+      mob.hurtTime = Math.max(0, (mob.hurtTime ?? 0) - dt)
       mob.phase += dt
       const chasing = mob.kind === 'zombie' && distance < 13
       mob.turnTime -= dt
@@ -47,21 +48,26 @@ export class MobSystem {
         const turn = hash(this.seed, Math.floor(mob.x) + Math.floor(mob.phase / 3), Math.floor(mob.z))
         mob.desiredHeading = turn / 0xffffffff * Math.PI * 2
         mob.turnTime = 2.5 + turn % 3
+        if (mob.kind === 'sheep' && turn % 4 === 0) mob.idleTime = 0.8 + turn % 3 * 0.4
       }
+      mob.idleTime = Math.max(0, (mob.idleTime ?? 0) - dt)
       const difference = Math.atan2(Math.sin(mob.desiredHeading - mob.heading), Math.cos(mob.desiredHeading - mob.heading))
       mob.heading += Math.max(-dt * 1.5, Math.min(dt * 1.5, difference))
       const speed = chasing ? 1.5 : mob.kind === 'sheep' ? 0.45 : 0.35
       let climbY: number | null = null
-      if (distance > 1.2) {
+      mob.moving = false
+      if (distance > 1.2 && (!mob.idleTime || chasing)) {
         const x = mob.x + Math.cos(mob.heading) * speed * dt
         const z = mob.z + Math.sin(mob.heading) * speed * dt
         const groundY = this.footprintSupportTop(x, z, Math.floor(mob.y))
         if (groundY > 0 && Math.abs(groundY - mob.y) <= 1 && this.canOccupy(x, groundY, z)) {
           if (groundY > mob.y + 0.1) climbY = groundY
-          else { mob.x = x; mob.z = z }
+          else { mob.x = x; mob.z = z; mob.moving = true }
         }
       }
-      const groundY = climbY ?? this.supportTop(Math.floor(mob.x), Math.floor(mob.z), Math.floor(mob.y))
+      // A body can still overlap the upper cell after its center crosses an edge.
+      // Resolve resting height from the same footprint used for horizontal collision.
+      const groundY = climbY ?? this.footprintSupportTop(mob.x, mob.z, Math.floor(mob.y))
       mob.y += Math.max(-dt * 3, Math.min(dt * 3, groundY - mob.y))
       if (chasing && distance < 1.5 && mob.attackDelay === 0) {
         const origin = { x: mob.x, y: mob.y + 0.9, z: mob.z }
@@ -125,6 +131,7 @@ export class MobSystem {
     }
     if (!target) return null
     target.health -= damage
+    target.hurtTime = 0.25
     const killed = target.health <= 0
     if (killed) {
       this.mobs.delete(target.id)

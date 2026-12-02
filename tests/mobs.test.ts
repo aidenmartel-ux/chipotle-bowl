@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MobSystem } from '../src/entities/MobSystem'
+import { MobSystem, type Mob } from '../src/entities/MobSystem'
 import { World } from '../src/world/World'
 import { BlockId } from '../src/world/blocks'
 import { attackDamage } from '../src/entities/CombatRules'
@@ -111,6 +111,41 @@ describe('bounded wildlife and night threats', () => {
     const before = sheep.heading
     mobs.update(1 / 60, { x: edge!.x + 20, y: edge!.y + 1, z: edge!.z + 0.5 }, false)
     expect(Math.abs(sheep.heading - before)).toBeLessThanOrEqual(1.5 / 60 + 0.001)
+  })
+
+  it('keeps a sheep supported while its footprint still overlaps a higher block', () => {
+    const world = new World('sheep-edge-support', 3)
+    world.generateRegion(-1, 1, -1, 1)
+    for (let x = 0; x <= 2; x++) for (let z = 0; z <= 2; z++) {
+      world.setBlock(x, 34, z, x === 0 ? BlockId.Stone : BlockId.Air)
+      world.setBlock(x, 33, z, BlockId.Stone)
+      for (let y = 35; y <= 37; y++) world.setBlock(x, y, z, BlockId.Air)
+    }
+    const mobs = new MobSystem(world, 'sheep-edge-support')
+    const sheep = { id: 'edge-support', kind: 'sheep' as const, x: 0.99, y: 35, z: 1.5,
+      health: 5, phase: 0, attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 100 }
+    mobs.mobs.set(sheep.id, sheep)
+    for (let frame = 0; frame < 30; frame++) {
+      mobs.update(1 / 60, { x: 12, y: 35, z: 1.5 }, false)
+      expect(sheep.x).toBeLessThan(1.3)
+      expect(sheep.y).toBeCloseTo(35, 4)
+    }
+  })
+
+  it('holds a sheep still during an idle beat, then resumes wandering', () => {
+    const world = new World('sheep-idle', 3)
+    world.generateRegion(-1, 1, -1, 1)
+    const y = world.surfaceHeight(5, 5) + 1
+    const mobs = new MobSystem(world, 'sheep-idle')
+    const sheep: Mob = { id: 'idle', kind: 'sheep', x: 5.5, y, z: 5.5,
+      health: 5, phase: 0, attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 100, idleTime: 0.2 }
+    mobs.mobs.set(sheep.id, sheep)
+    for (let i = 0; i < 10; i++) mobs.update(1 / 60, { x: 15, y, z: 5.5 }, false)
+    expect(sheep.x).toBe(5.5)
+    expect(sheep.moving).toBe(false)
+    for (let i = 0; i < 10; i++) mobs.update(1 / 60, { x: 15, y, z: 5.5 }, false)
+    expect(sheep.x).toBeGreaterThan(5.5)
+    expect(sheep.moving).toBe(true)
   })
 
   it('raises sheep before they enter a higher terrain cell', () => {

@@ -18,6 +18,17 @@ describe('mob silhouettes', () => {
     expect((group.getObjectByName('legs') as THREE.InstancedMesh).count).toBe(4)
     expect((group.getObjectByName('hooves') as THREE.InstancedMesh).count).toBe(4)
     expect((group.getObjectByName('eyes') as THREE.InstancedMesh).count).toBe(2)
+    sheep.moving = true
+    sheep.phase = 0.2
+    visuals.update([sheep])
+    const legs = group.getObjectByName('legs') as THREE.InstancedMesh
+    const walking = new THREE.Matrix4()
+    legs.getMatrixAt(0, walking)
+    sheep.moving = false
+    visuals.update([sheep])
+    const resting = new THREE.Matrix4()
+    legs.getMatrixAt(0, resting)
+    expect(walking.equals(resting)).toBe(false)
     visuals.update([sheep])
     expect(scene.children).toEqual([group])
     visuals.update([])
