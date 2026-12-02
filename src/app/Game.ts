@@ -30,6 +30,7 @@ import { WorldEditIndex } from '../persistence/WorldEditIndex'
 
 const MIN_WORLD_CHUNK = -16
 const MAX_WORLD_CHUNK = 15
+const POINTER_LOCK_HELP = 'Pointer lock was blocked. Open the game in a desktop browser tab, allow mouse control, then click Enter world again.'
 const keyForCell = (x: number, y: number, z: number): string => `${x},${y},${z}`
 function activeBounds(cx: number, cz: number) {
   return {
@@ -245,10 +246,10 @@ export class Game {
     try {
       const result = this.renderer.domElement.requestPointerLock()
       if (result && typeof result.catch === 'function') {
-        result.catch(() => this.onStatus('Pointer lock was blocked. Click the world to try again.'))
+        result.catch(() => this.onStatus(POINTER_LOCK_HELP))
       }
     } catch {
-      this.onStatus('Pointer lock was blocked. Click the world to try again.')
+      this.onStatus(POINTER_LOCK_HELP)
     }
   }
 

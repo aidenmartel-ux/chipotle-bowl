@@ -14,10 +14,10 @@ app.innerHTML = `
   <div class="viewport" id="viewport" aria-label="First-person voxel world"></div>
   <header class="topbar">
     <div class="brand"><span class="brand-mark">◈</span><div><strong>CHIPOTLE BOWL</strong><small>ORIGINAL VOXEL SANDBOX</small></div></div>
-    <div class="build-tag">EARLY BUILD · M09</div>
+    <div class="build-tag">AI FORGE · 2026</div>
   </header>
   <section class="panel" id="menu" aria-label="World menu">
-    <p class="eyebrow">SURVIVAL PROTOTYPE</p>
+    <p class="eyebrow">SURVIVAL WORLD</p>
     <h1>Step into a new world.</h1>
     <p class="intro">Explore original terrain. Progress saves in this browser for each world seed. New seeds include caves and villages; saved worlds keep their original landscape.</p>
     <form id="seed-form">
@@ -26,7 +26,7 @@ app.innerHTML = `
     </form>
     <button class="play-button" id="play" type="button">Enter world <span>→</span></button>
     <div class="world-summary" id="world-summary">Loading terrain…</div>
-    <p class="help">WASD follows the mouse <span>·</span> Space jumps or swims up <span>·</span> Shift sprints <span>·</span> Esc pauses</p>
+    <p class="help">Open in a desktop browser tab. WASD follows the mouse <span>·</span> Space jumps or swims up <span>·</span> Shift sprints <span>·</span> Esc pauses</p>
     <div class="roadmap-note">Mine with left click, collect the falling blocks, choose an eight-slot hotbar slot with 1–8 or the wheel, then place with right click.</div>
   </section>
   <div class="crosshair" id="crosshair" aria-hidden="true"></div>
@@ -34,7 +34,7 @@ app.innerHTML = `
   <div class="block-palette" id="block-palette" aria-label="Eight-slot hotbar">
     ${Array.from({ length: 8 }, (_, slot) => `<div class="palette-slot${slot === 0 ? ' selected' : ''}" data-slot="${slot}"><span class="slot-color empty"></span><b class="slot-count"></b><small>${slot + 1}</small></div>`).join('')}
   </div>
-  <div class="play-hud" id="play-hud"><span>SURVIVAL PROTOTYPE</span><span id="coordinates"></span></div>
+  <div class="play-hud" id="play-hud"><span>SURVIVAL WORLD</span><span id="coordinates"></span></div>
   <section class="inventory-panel" id="inventory-panel" aria-label="Inventory and crafting" aria-hidden="true">
     <div class="inventory-heading"><div><p class="eyebrow">SURVIVAL WORKSPACE</p><h2 id="inventory-title">Inventory &amp; crafting</h2></div><button id="inventory-close" type="button">Resume world</button></div>
     <p class="inventory-help" id="inventory-help">Choose a product icon to see its recipe, then click the output square to craft or smelt. Hover icons for names. Use Manual grid to place ingredients yourself.</p>

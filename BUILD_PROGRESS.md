@@ -1,11 +1,17 @@
 # Chipotle Bowl — Build Progress
 
 Updated: 2026-12-02
-Current milestone: Presentation release
+Current milestone: Public demo polish, then deeper water in new worlds
 Verified gameplay commit: `e6599ea` (world-edit save capacity); matching GitHub release snapshot: `7a6a93e`.
-Latest local Git checkpoint: `e6599ea` on the preserved development-history branch; `presentation-release` tracks GitHub `main`. Vercel deployment is pending a connected account.
+Latest local gameplay checkpoint: `e6599ea` on the preserved development-history branch; `presentation-release` tracks GitHub `main`. Public Vercel production is live.
 Recovery checkpoint: 2026-12-02 typecheck, 163 tests, production build, focused Chrome 100,000-edit capacity route, four-case drop-cap mining, mined-hole safe spawn/reload, dry/water/fatal falls, and final full gameplay smoke passed with zero page or console errors. Unrelated user files remain untouched.
 Development status: green for automated demo paths; physical Escape, mouse feel, and long-session observation remain owner checks. The owner accepts 30 FPS and does not want more frame-rate tuning now.
+
+## 2026-12-02 public release and start-flow polish
+
+- `https://chipotle-bowl.vercel.app/` served the expected Vite HTML, JavaScript, and item assets. A fresh Chrome session clicked **Enter world**, acquired pointer lock, moved, opened/closed inventory, and reloaded without browser errors. The complete isolated Chrome gameplay smoke then passed against the public URL with 45 item icons, save/reload, crafting, chests, smelting, chunk traversal, and zero page/console errors. The two Vercel branch/deployment aliases redirected to Vercel sign-in, so the production domain is the public play link.
+- The menu's stale `M09`/prototype labels are replaced with competition-ready copy. The start instructions now call for a desktop browser tab. If pointer lock is denied, the menu gives an actionable message about opening a full browser tab and allowing mouse control. A focused production-preview Chrome probe deliberately denied pointer lock, confirmed the message and paused menu, restored permission, clicked again, and entered play with zero errors. Typecheck, 163 tests, and production build passed; no gameplay, save-schema, or dependency change.
+- Owner clarified that the next terrain slice should deepen water only; the mining floor stays unchanged. Additional animals can follow as separate, tested steps.
 
 ## 2026-12-02 presentation publishing status
 
@@ -16,7 +22,7 @@ Development status: green for automated demo paths; physical Escape, mouse feel,
 
 - Rechecked `presentation-release` at `c00793e` against GitHub `main`; the two unrelated untracked files remain untouched. Vite has no custom config and builds a static `dist` directory containing `index.html`, hashed CSS/JS, the favicon, and all item asset files. Root-relative public asset URLs match hosting at the domain root. No backend, environment variable, or `vercel.json` is required. Vercel settings: root `./`, Vite preset, `npm install`, `npm run build`, output `dist`.
 - The first verification attempt encountered an incomplete ignored `node_modules` directory (missing TypeScript DOM libraries and a Rolldown binding). Restoring the exact locked packages with `npm ci --offline --no-audit --no-fund` resolved the local environment issue without a tracked-file change. The rerun passed `npm run typecheck`, all 163 tests, `npm run build`, and `npm run qa:browser` against the production Vite preview at `http://127.0.0.1:4174`. Chrome verified rendering, pointer lock, movement, mining/pickup/placement, inventory, crafting, smelting, chests, save/reload, chunk traversal, 45 loaded item icons, and zero page/console errors. The build emits a nonfatal bundle-size advisory. Physical Escape and subjective gameplay feel remain owner checks.
-- Vercel deployment and public-site smoke remain open because the Vercel integration is not connected and this workspace has no Vercel CLI authentication. No credentials were used or printed. No game code, save format, dependency, or hosting config changed.
+- This was the status at the time of the final deployment-preparation checkpoint. Vercel was subsequently connected through GitHub and the public production URL was browser verified as recorded above. No credentials were used or printed.
 
 ## 2026-12-02 world-edit save limit
 

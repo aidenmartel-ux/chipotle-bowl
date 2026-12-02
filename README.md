@@ -1,6 +1,10 @@
 # Chipotle Bowl
 
-An original browser voxel sandbox, under active development. The current build has a bounded 512 × 512 seeded world with a meadow, a denser tall-tree grove, shallow water basins, a saved day/night cycle, first-person movement and swimming, block mining, gravity-driven drops, an eight-slot hotbar, 24 additional inventory slots, a placeable crafting table and furnace, wood and stone tools, iron mining tools, lanterns, chests, and local saves.
+An original browser voxel sandbox, under active development. The current build has a bounded 512 × 512 seeded world with a meadow, a denser tall-tree grove, water basins, caves, villages, a saved day/night cycle, first-person movement and swimming, block mining, gravity-driven drops, an eight-slot hotbar, 24 additional inventory slots, a crafting table and furnace, tools, lanterns, chests, health, hunger, sheep, zombies, beds, and local saves.
+
+## Play online
+
+Open [chipotle-bowl.vercel.app](https://chipotle-bowl.vercel.app/) in a desktop browser tab and select **Enter world**. This is the public play link; Vercel's branch and deployment preview links may require sign-in. Allow the browser to capture the mouse. Press Escape to pause and release it.
 
 ## Run locally
 
@@ -28,9 +32,9 @@ WASD follows the camera's horizontal look direction. Looking up or down does not
 
 Low sand basins contain still water. Walk in to swim; hold Space to rise and release it to sink slowly. Water contact is detected across the player's width, and the view tints teal when the player's head is submerged. Water is passable, and placing a block can replace a water cell. Mining that placed block restores the natural water at that cell. Water does not flow into excavated cells yet.
 
-The world starts at 08:00 on Day 1. One full day/night cycle takes 20 minutes of active play. Sky, fog, and terrain lighting change gradually through dawn and dusk; lanterns help at night. The clock appears in the status line, pauses with the game, and survives reload. Older saves start at 08:00 without losing other progress. Beds and sleeping are not available yet.
+The world starts at 08:00 on Day 1. One full day/night cycle takes 20 minutes of active play. Sky, fog, and terrain lighting change gradually through dawn and dusk; lanterns help at night. The clock appears in the status line, pauses with the game, and survives reload. Older saves start at 08:00 without losing other progress. Three wool and three planks make a two-cell bed at a crafting table; using it at night advances to morning. Beds are not respawn points yet.
 
-Menus and instructions are English. Block, material, recipe, and tool names are Spanish as an intentional game convention. Wooden tools have 60 durability; stone tools have 132. Matching wooden tools mine three times faster, and matching stone tools mine four times faster. Axe speeds wood mining, pickaxe speeds stone mining, shovel speeds soil and sand mining, and sword clears leaves faster. Stone yields cobblestone only when mined with a wooden or stone pickaxe. The hoe awaits farmable soil, and sword combat awaits a safe mob system.
+Menus and instructions are English. Block, material, recipe, and tool names are Spanish as an intentional game convention. Recipe search also accepts English lookup names. Wooden tools have 60 durability; stone tools have 132. Matching wooden tools mine three times faster, and matching stone tools mine four times faster. Axe speeds wood mining, pickaxe speeds stone mining, shovel speeds soil and sand mining, and sword clears leaves faster. Stone yields cobblestone only when mined with a wooden or stone pickaxe. Swords can attack sheep and zombies; the hoe awaits farmable soil.
 
 Eight cobblestone around an empty center makes a furnace at a crafting table. Place the furnace and right click it to open Smelting in the same workspace. One cobblestone makes smooth stone; one sand makes glass. Each smelt consumes one charcoal, plank, or log as fuel. Smelting a log with one fuel yields eight charcoal briquettes, which can fuel later smelts. Glass is translucent. One glass, one stick, and one smooth stone make a placeable lantern in personal crafting. Nearby lanterns illuminate blocks; at most eight lights are active. Furnaces do not store a burn timer yet.
 
