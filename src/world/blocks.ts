@@ -1,0 +1,82 @@
+export const enum BlockId {
+  Air = 0,
+  Grass = 1,
+  Dirt = 2,
+  Stone = 3,
+  Sand = 4,
+  Log = 5,
+  Leaves = 6,
+  Planks = 7,
+  Workbench = 8,
+  Cobblestone = 9,
+  Furnace = 10,
+  SmoothStone = 11,
+  Glass = 12,
+  Lantern = 13,
+  Chest = 14,
+  IronOre = 15,
+  IronBlock = 16,
+  StoneBricks = 17,
+  Sandstone = 18,
+  CharcoalBlock = 19,
+  CutSandstone = 20,
+  StoneTiles = 21,
+  DarkLog = 22,
+  DarkLeaves = 23,
+  Water = 24,
+  DarkPlanks = 25,
+  Bed = 26,
+  BedFootEast = 27,
+  BedFootSouth = 28,
+  BedFootWest = 29,
+  BedHeadNorth = 30,
+  BedHeadEast = 31,
+  BedHeadSouth = 32,
+  BedHeadWest = 33,
+}
+export type SolidBlock = Exclude<BlockId, BlockId.Air | BlockId.Water>
+
+export const BLOCK_NAMES: Record<Exclude<BlockId, BlockId.Air>, string> = {
+  [BlockId.Grass]: 'Césped',
+  [BlockId.Dirt]: 'Tierra',
+  [BlockId.Stone]: 'Piedra',
+  [BlockId.Sand]: 'Arena ocre',
+  [BlockId.Log]: 'Tronco',
+  [BlockId.Leaves]: 'Hojas',
+  [BlockId.Planks]: 'Tablones',
+  [BlockId.Workbench]: 'Mesa de trabajo',
+  [BlockId.Cobblestone]: 'Adoquín',
+  [BlockId.Furnace]: 'Horno',
+  [BlockId.SmoothStone]: 'Piedra lisa',
+  [BlockId.Glass]: 'Vidrio',
+  [BlockId.Lantern]: 'Farol',
+  [BlockId.Chest]: 'Cofre',
+  [BlockId.IronOre]: 'Mineral de hierro',
+  [BlockId.IronBlock]: 'Bloque de hierro',
+  [BlockId.StoneBricks]: 'Ladrillos de piedra',
+  [BlockId.Sandstone]: 'Arenisca',
+  [BlockId.CharcoalBlock]: 'Bloque de carbón vegetal',
+  [BlockId.CutSandstone]: 'Arenisca labrada',
+  [BlockId.StoneTiles]: 'Baldosas de piedra',
+  [BlockId.DarkLog]: 'Tronco sombrío',
+  [BlockId.DarkLeaves]: 'Hojas sombrías',
+  [BlockId.Water]: 'Agua',
+  [BlockId.DarkPlanks]: 'Tablones sombríos',
+  [BlockId.Bed]: 'Cama',
+  [BlockId.BedFootEast]: 'Cama',
+  [BlockId.BedFootSouth]: 'Cama',
+  [BlockId.BedFootWest]: 'Cama',
+  [BlockId.BedHeadNorth]: 'Cama',
+  [BlockId.BedHeadEast]: 'Cama',
+  [BlockId.BedHeadSouth]: 'Cama',
+  [BlockId.BedHeadWest]: 'Cama',
+}
+
+export function isBlockId(value: unknown): value is BlockId {
+  return typeof value === 'number' && Number.isInteger(value) &&
+    (value === BlockId.Air || Object.prototype.hasOwnProperty.call(BLOCK_NAMES, value))
+}
+
+export function isSolid(block: BlockId): block is SolidBlock {
+  return block !== BlockId.Air && block !== BlockId.Water
+}

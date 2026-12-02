@@ -1,0 +1,212 @@
+import { describe, expect, it } from 'vitest'
+import { MobSystem } from '../src/entities/MobSystem'
+import { World } from '../src/world/World'
+import { BlockId } from '../src/world/blocks'
+import { attackDamage } from '../src/entities/CombatRules'
+import { ItemId } from '../src/items/ItemRegistry'
+
+describe('bounded wildlife and night threats', () => {
+  it('spawns sheep by day, zombies at night, and removes zombies at dawn', () => {
+    const world = new World('mob-rules', 3)
+    world.generateRegion(-3, 3, -3, 3)
+    const player = { x: 0.5, y: 18, z: 0.5 }
+    const mobs = new MobSystem(world, 'mob-rules')
+    mobs.update(1 / 60, player, false)
+    expect([...mobs.mobs.values()].some(mob => mob.kind === 'sheep')).toBe(true)
+    for (let i = 0; i < 121; i++) mobs.update(1 / 60, player, true)
+    expect([...mobs.mobs.values()].some(mob => mob.kind === 'zombie')).toBe(true)
+    expect(mobs.mobs.size).toBeLessThanOrEqual(12)
+    mobs.update(1 / 60, player, false)
+    expect([...mobs.mobs.values()].some(mob => mob.kind === 'zombie')).toBe(false)
+  })
+
+  it('uses mob hit points only, honors obstruction, and remembers defeats', () => {
+    const world = new World('mob-combat', 3)
+    world.generateRegion(-2, 2, -2, 2)
+    const mobs = new MobSystem(world, 'mob-combat')
+    const mob = { id: '1,0,sheep', kind: 'sheep' as const, x: 2, y: 18, z: 0, health: 5, phase: 0, attackDelay: 0,
+      heading: 0, desiredHeading: 0, turnTime: 3 }
+    mobs.mobs.set(mob.id, mob)
+    const origin = { x: 0, y: 18.8, z: 0 }
+    const direction = { x: 1, y: 0, z: 0 }
+    expect(mobs.hit(origin, direction, 1, 5)).toBeNull()
+    expect(mobs.hit(origin, direction, 3, 1)?.killed).toBe(false)
+    expect(mob.health).toBe(4)
+    expect(mobs.hit(origin, direction, 3, 4)?.killed).toBe(true)
+    expect(mobs.defeated.has(mob.id)).toBe(true)
+    expect(new MobSystem(world, 'mob-combat', [...mobs.defeated]).defeated.has(mob.id)).toBe(true)
+  })
+
+  it('does not let a zombie attack through a wall or across a floor', () => {
+    const world = new World('zombie-cover', 3)
+    world.generateRegion(-1, 1, -1, 1)
+    const mobs = new MobSystem(world, 'zombie-cover')
+    const zombie = { id: 'covered-zombie', kind: 'zombie' as const, x: 0.99, y: 45, z: 0.5,
+      health: 10, phase: 0, attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 100 }
+    mobs.mobs.set(zombie.id, zombie)
+    const player = { x: 2.01, y: 45, z: 0.5 }
+    expect(world.setBlock(1, 45, 0, BlockId.Stone)).toBe(true)
+    expect(world.setBlock(1, 46, 0, BlockId.Stone)).toBe(true)
+    expect(mobs.update(1 / 60, player, true)).toBe(0)
+    expect(zombie.attackDelay).toBe(0)
+
+    world.setBlock(1, 45, 0, BlockId.Air)
+    world.setBlock(1, 46, 0, BlockId.Air)
+    expect(mobs.update(1 / 60, player, true)).toBe(2)
+    zombie.attackDelay = 0
+    world.setBlock(0, 46, 0, BlockId.Stone)
+    expect(mobs.update(1 / 60, { x: zombie.x, y: 47, z: zombie.z }, true)).toBe(0)
+  })
+
+  it('needs five hand hits, three wooden-sword hits or two stone-sword hits', () => {
+    const world = new World('mob-hits', 3)
+    const origin = { x: 0, y: 18.8, z: 0 }
+    const direction = { x: 1, y: 0, z: 0 }
+    for (const [item, hits] of [[null, 5], [ItemId.WoodenSword, 3], [ItemId.StoneSword, 2]] as const) {
+      const mobs = new MobSystem(world, 'mob-hits')
+      const mob = { id: 'sheep', kind: 'sheep' as const, x: 2, y: 18, z: 0, health: 5, phase: 0, attackDelay: 0,
+        heading: 0, desiredHeading: 0, turnTime: 3 }
+      mobs.mobs.set(mob.id, mob)
+      for (let hit = 1; hit <= hits; hit++) expect(mobs.hit(origin, direction, 3, attackDamage(item))?.killed).toBe(hit === hits)
+    }
+  })
+
+  it('eases a one-block change in ground height instead of snapping visually', () => {
+    const world = new World('mob-step', 3)
+    world.generateRegion(-1, 1, -1, 1)
+    const x = 5.5, z = 5.5
+    const ground = world.surfaceHeight(5, 5)
+    const mobs = new MobSystem(world, 'mob-step')
+    mobs.mobs.set('step', { id: 'step', kind: 'sheep', x, y: ground + 2, z, health: 5, phase: 0, attackDelay: 0,
+      heading: 0, desiredHeading: 0, turnTime: 3 })
+    mobs.update(1 / 60, { x, y: ground + 1, z }, false)
+    const height = mobs.mobs.get('step')!.y
+    expect(height).toBeLessThan(ground + 2)
+    expect(height).toBeGreaterThan(ground + 1)
+  })
+
+  it('limits turning and downward movement while crossing adjacent terrain cells', () => {
+    const world = new World('sheep-slope', 3)
+    world.generateRegion(-2, 2, -2, 2)
+    let edge: { x: number; z: number; y: number } | null = null
+    for (let z = -16; z < 16 && !edge; z++) for (let x = -16; x < 15 && !edge; x++) {
+      const y = world.surfaceHeight(x, z)
+      if (world.surfaceHeight(x + 1, z) === y - 1 && world.getBlock(x, y, z) === BlockId.Grass &&
+        world.getBlock(x, y + 1, z) === BlockId.Air && world.getBlock(x + 1, y, z) === BlockId.Air) edge = { x, z, y }
+    }
+    expect(edge).not.toBeNull()
+    const mobs = new MobSystem(world, 'sheep-slope')
+    const sheep = { id: 'edge', kind: 'sheep' as const, x: edge!.x + 0.99, y: edge!.y + 1, z: edge!.z + 0.5,
+      health: 5, phase: 0, attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 100 }
+    mobs.mobs.set(sheep.id, sheep)
+    let lastY = sheep.y
+    for (let i = 0; i < 90; i++) {
+      mobs.update(1 / 60, { x: edge!.x + 20, y: edge!.y + 1, z: edge!.z + 0.5 }, false)
+      expect(Math.abs(sheep.y - lastY)).toBeLessThanOrEqual(0.051)
+      lastY = sheep.y
+    }
+    expect(sheep.x).toBeGreaterThan(edge!.x + 1)
+    sheep.desiredHeading = Math.PI
+    sheep.turnTime = 100
+    const before = sheep.heading
+    mobs.update(1 / 60, { x: edge!.x + 20, y: edge!.y + 1, z: edge!.z + 0.5 }, false)
+    expect(Math.abs(sheep.heading - before)).toBeLessThanOrEqual(1.5 / 60 + 0.001)
+  })
+
+  it('raises sheep before they enter a higher terrain cell', () => {
+    const world = new World('sheep-uphill', 3)
+    world.generateRegion(-2, 2, -2, 2)
+    let edge: { x: number; z: number; y: number } | null = null
+    for (let z = -16; z < 16 && !edge; z++) for (let x = -16; x < 15 && !edge; x++) {
+      const y = world.surfaceHeight(x, z)
+      if (world.surfaceHeight(x + 1, z) === y + 1 && world.getBlock(x, y + 1, z) === BlockId.Air &&
+        world.getBlock(x + 1, y + 2, z) === BlockId.Air && world.getBlock(x + 1, y + 3, z) === BlockId.Air) edge = { x, z, y }
+    }
+    expect(edge).not.toBeNull()
+    const mobs = new MobSystem(world, 'sheep-uphill')
+    const sheep = { id: 'uphill', kind: 'sheep' as const, x: edge!.x + 0.999, y: edge!.y + 1, z: edge!.z + 0.5,
+      health: 5, phase: 0, attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 100 }
+    mobs.mobs.set(sheep.id, sheep)
+    mobs.update(1 / 60, { x: edge!.x + 20, y: edge!.y + 1, z: edge!.z + 0.5 }, false)
+    expect(sheep.x).toBeLessThan(edge!.x + 1)
+    expect(sheep.y).toBeGreaterThan(edge!.y + 1)
+    for (let i = 0; i < 40; i++) mobs.update(1 / 60, { x: edge!.x + 20, y: edge!.y + 1, z: edge!.z + 0.5 }, false)
+    expect(sheep.x).toBeGreaterThan(edge!.x + 1)
+    expect(sheep.y).toBeGreaterThanOrEqual(edge!.y + 1.9)
+  })
+
+  it('does not move a sheep diagonally through a two-block corner', () => {
+    const world = new World('sheep-corner', 3)
+    world.generateRegion(-1, 1, -1, 1)
+    for (let x = 0; x <= 2; x++) for (let z = 0; z <= 2; z++) {
+      expect(world.setBlock(x, 34, z, BlockId.Stone)).toBe(true)
+      for (let y = 35; y <= 37; y++) expect(world.setBlock(x, y, z, BlockId.Air)).toBe(true)
+    }
+    for (const [x, z] of [[1, 0], [0, 1]]) for (const y of [35, 36]) {
+      expect(world.setBlock(x, y, z, BlockId.Stone)).toBe(true)
+    }
+    const mobs = new MobSystem(world, 'sheep-corner')
+    const sheep = { id: 'corner', kind: 'sheep' as const, x: 0.5, y: 35, z: 0.5,
+      health: 5, phase: 0, attackDelay: 0, heading: Math.PI / 4, desiredHeading: Math.PI / 4, turnTime: 100 }
+    mobs.mobs.set(sheep.id, sheep)
+    for (let frame = 0; frame < 200; frame++) mobs.update(1 / 60, { x: 10, y: 35, z: 10 }, false)
+    expect(sheep.x).toBeLessThan(0.72)
+    expect(sheep.z).toBeLessThan(0.72)
+  })
+
+  it('falls when the ground under a sheep is mined instead of floating over the edit', () => {
+    const world = new World('sheep-mined-floor', 3)
+    world.generateRegion(-1, 1, -1, 1)
+    let cell: { x: number; z: number; y: number } | null = null
+    for (let z = -8; z < 8 && !cell; z++) for (let x = -8; x < 8 && !cell; x++) {
+      const y = world.surfaceHeight(x, z)
+      if (world.getBlock(x, y, z) === BlockId.Grass && world.getBlock(x, y - 1, z) !== BlockId.Air) cell = { x, z, y }
+    }
+    expect(cell).not.toBeNull()
+    const mobs = new MobSystem(world, 'sheep-mined-floor')
+    const sheep = { id: 'mined-floor', kind: 'sheep' as const, x: cell!.x + 0.5, y: cell!.y + 1, z: cell!.z + 0.5,
+      health: 5, phase: 0, attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 100 }
+    mobs.mobs.set(sheep.id, sheep)
+    world.setBlock(cell!.x, cell!.y, cell!.z, BlockId.Air)
+    for (let frame = 0; frame < 30; frame++) mobs.update(1 / 60, { x: sheep.x, y: sheep.y, z: sheep.z }, false)
+    expect(sheep.y).toBeCloseTo(cell!.y, 1)
+    world.setBlock(cell!.x, cell!.y - 1, cell!.z, BlockId.Air)
+    for (let frame = 0; frame < 30; frame++) mobs.update(1 / 60, { x: sheep.x, y: sheep.y, z: sheep.z }, false)
+    expect(sheep.y).toBeCloseTo(cell!.y - 1, 1)
+  })
+
+  it('stands on the actual top of a paired low bed', () => {
+    const world = new World('sheep-bed-height', 3)
+    world.generateRegion(-1, 1, -1, 1)
+    const y = 35
+    expect(world.setBlock(5, y, 5, BlockId.Bed)).toBe(true)
+    expect(world.setBlock(5, y, 4, BlockId.BedHeadNorth)).toBe(true)
+    const mobs = new MobSystem(world, 'sheep-bed-height')
+    const sheep = { id: 'bed-height', kind: 'sheep' as const, x: 5.5, y: y + 0.5, z: 5.5,
+      health: 5, phase: 0, attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 100 }
+    mobs.mobs.set(sheep.id, sheep)
+    for (let frame = 0; frame < 10; frame++) mobs.update(1 / 60, { x: sheep.x, y: sheep.y, z: sheep.z }, false)
+    expect(sheep.y).toBeCloseTo(y + 0.5, 3)
+    world.setBlock(8, y, 8, BlockId.Bed)
+    const legacy = { ...sheep, id: 'old-bed-height', x: 8.5, y: y + 1, z: 8.5 }
+    const oldMobs = new MobSystem(world, 'sheep-bed-height')
+    oldMobs.mobs.set(legacy.id, legacy)
+    for (let frame = 0; frame < 10; frame++) oldMobs.update(1 / 60, { x: legacy.x, y: legacy.y, z: legacy.z }, false)
+    expect(legacy.y).toBe(y + 1)
+  })
+
+  it('steps onto a paired bed without rising to an invisible full-block top', () => {
+    const world = new World('sheep-bed-step', 3)
+    world.generateRegion(-1, 1, -1, 1)
+    world.setBlock(4, 34, 5, BlockId.Stone)
+    world.setBlock(5, 35, 5, BlockId.Bed)
+    world.setBlock(5, 35, 4, BlockId.BedHeadNorth)
+    const mobs = new MobSystem(world, 'sheep-bed-step')
+    const sheep = { id: 'bed-step', kind: 'sheep' as const, x: 4.999, y: 35, z: 5.5,
+      health: 5, phase: 0, attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 100 }
+    mobs.mobs.set(sheep.id, sheep)
+    for (let frame = 0; frame < 20; frame++) mobs.update(1 / 60, { x: 25, y: 35, z: 5.5 }, false)
+    expect(sheep.x).toBeGreaterThan(5)
+    expect(sheep.y).toBeCloseTo(35.5, 2)
+  })
+})

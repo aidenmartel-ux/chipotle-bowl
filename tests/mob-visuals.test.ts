@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+import * as THREE from 'three'
+import { MobVisuals } from '../src/render/MobVisuals'
+import type { Mob } from '../src/entities/MobSystem'
+
+describe('mob silhouettes', () => {
+  it('builds a recognizable sheep with four legs and facial features without growing on repeated updates', () => {
+    const scene = new THREE.Scene()
+    const visuals = new MobVisuals(scene)
+    const sheep: Mob = { id: 'sheep', kind: 'sheep', x: 2, y: 18, z: 3, health: 5, phase: 0, attackDelay: 0,
+      heading: 0, desiredHeading: 0, turnTime: 3 }
+    visuals.update([sheep])
+    const group = scene.children[0] as THREE.Group
+    expect(group.name).toBe('sheep')
+    for (const part of ['wool-body', 'face', 'muzzle', 'nose', 'forelock', 'ears', 'eyes', 'pupils']) {
+      expect(group.getObjectByName(part)).toBeDefined()
+    }
+    expect((group.getObjectByName('legs') as THREE.InstancedMesh).count).toBe(4)
+    expect((group.getObjectByName('hooves') as THREE.InstancedMesh).count).toBe(4)
+    expect((group.getObjectByName('eyes') as THREE.InstancedMesh).count).toBe(2)
+    visuals.update([sheep])
+    expect(scene.children).toEqual([group])
+    visuals.update([])
+    expect(scene.children).toHaveLength(0)
+    visuals.dispose()
+  })
+})

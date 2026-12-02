@@ -1,0 +1,30 @@
+{
+  "name": "chipotle-bowl",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --maxWorkers=4 --testTimeout=30000",
+    "qa:browser": "npm run build && node scripts/browser-smoke.mjs",
+    "benchmark:saves": "node scripts/benchmark-saves.mjs",
+    "benchmark:gameplay": "node scripts/benchmark-gameplay.mjs",
+    "benchmark:drops": "node scripts/benchmark-drops.mjs",
+    "benchmark:ground-cover": "node scripts/benchmark-ground-cover.mjs",
+    "qa:low-storage": "node scripts/browser-low-storage.mjs",
+    "qa:terrain": "node scripts/browser-terrain.mjs"
+  },
+  "dependencies": {
+    "simplex-noise": "^4.0.3",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.65.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^4.1.12"
+  }
+}
