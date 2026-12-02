@@ -113,7 +113,22 @@ describe('eight-slot hotbar', () => {
       expect(hotbar.count(tool)).toBe(1)
     }
     expect(hotbar.count(ItemId.Workbench)).toBe(1)
-    expect(RECIPES).toHaveLength(29)
+    expect(RECIPES).toHaveLength(30)
+  })
+
+  it('crafts a durable iron sword from two ingots and one stick', () => {
+    const hotbar = new Hotbar()
+    hotbar.add(ItemId.IronIngot, 2)
+    hotbar.add(ItemId.Stick, 1)
+    const recipe = recipeById(RecipeId.IronSword)!
+    expect(recipe.grid).toBe(3)
+    expect(recipe.pattern).toEqual([null, ItemId.IronIngot, null, null, ItemId.IronIngot, null, null, ItemId.Stick, null])
+    expect(hotbar.craft(recipe)).toBe(true)
+    expect(hotbar.count(ItemId.IronSword)).toBe(1)
+    expect(hotbar.count(ItemId.IronIngot)).toBe(0)
+    expect(hotbar.count(ItemId.Stick)).toBe(0)
+    const slot = hotbar.view.slots.find(stack => stack?.item === ItemId.IronSword)
+    expect(slot?.durability).toBe(250)
   })
 
   it('requires a workbench for every three by three tool recipe and keeps patterns consistent', () => {

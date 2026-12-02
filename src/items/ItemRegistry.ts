@@ -51,6 +51,8 @@ export const enum ItemId {
   Feather = 47,
   RawBeef = 48,
   Leather = 49,
+  IronSword = 50,
+  BossEmblem = 51,
 }
 
 export type ItemDefinition = {
@@ -110,6 +112,8 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   [ItemId.Feather]: { name: 'Pluma', maxStack: 64, block: null, category: 'material' },
   [ItemId.RawBeef]: { name: 'Res cruda', maxStack: 64, block: null, category: 'material' },
   [ItemId.Leather]: { name: 'Cuero', maxStack: 64, block: null, category: 'material' },
+  [ItemId.IronSword]: { name: 'Espada de hierro', maxStack: 1, block: null, category: 'weapon' },
+  [ItemId.BossEmblem]: { name: 'Medallón del vigilante', maxStack: 1, block: null, category: 'material' },
 }
 
 export function itemForBlock(block: SolidBlock): ItemId {

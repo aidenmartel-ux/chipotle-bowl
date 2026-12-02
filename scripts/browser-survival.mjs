@@ -33,14 +33,33 @@ async function open(saved) {
 try {
   const basePlayer = { x: 0.5, y: 18, z: 0.5, yaw: 0, pitch: 0 }
   const food = await open(fixture(basePlayer, 400, { health: 14, hunger: 5, sprintExhaustion: 0, starvationTime: 0 }, 42))
+  const initialBars = await food.page.evaluate(() => ({ health: document.querySelector('#health-bar')?.getAttribute('aria-valuenow'),
+    hunger: document.querySelector('#hunger-bar')?.getAttribute('aria-valuenow'),
+    visible: getComputedStyle(document.querySelector('#survival-bars')).display !== 'none' }))
+  if (initialBars.health !== '14' || initialBars.hunger !== '5' || !initialBars.visible) throw new Error(`Survival bars did not show saved values: ${JSON.stringify(initialBars)}`)
+  await food.page.setViewportSize({ width: 375, height: 600 })
+  const compact = await food.page.evaluate(() => {
+    const bounds = selector => {
+      const { left, right, top, bottom } = document.querySelector(selector).getBoundingClientRect()
+      return { left, right, top, bottom }
+    }
+    return { status: bounds('#play-hud'), bars: bounds('#survival-bars'), hotbar: bounds('#block-palette') }
+  })
+  if (compact.bars.left < 0 || compact.bars.right > 375 || compact.status.bottom > compact.bars.top ||
+    compact.bars.bottom > compact.hotbar.top) throw new Error(`Survival HUD overlapped at 375 × 600: ${JSON.stringify(compact)}`)
+  await food.page.setViewportSize({ width: 1280, height: 720 })
   await food.page.locator('canvas').dispatchEvent('mousedown', { button: 2 })
   await food.page.waitForFunction(() => document.querySelector('#coordinates')?.textContent?.includes('Hunger 9/20'))
+  await food.page.waitForFunction(() => document.querySelector('#hunger-bar')?.getAttribute('aria-valuenow') === '9')
   await food.page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).inventory.slots[0].count === 1, key)
   const ate = await food.page.evaluate(key => JSON.parse(localStorage.getItem(key)).inventory.slots[0].count, key)
   if (ate !== 1) throw new Error(`Food was not consumed exactly once: ${ate}`)
   await food.page.reload({ waitUntil: 'networkidle' })
   const reloaded = await food.page.evaluate(key => JSON.parse(localStorage.getItem(key)), key)
   if (reloaded.survival.hunger !== 9 || reloaded.survival.health !== 14) throw new Error('Player survival did not persist after reload')
+  await food.page.locator('#play').click()
+  await food.page.waitForFunction(() => document.querySelector('#health-bar')?.getAttribute('aria-valuenow') === '14' &&
+    document.querySelector('#hunger-bar')?.getAttribute('aria-valuenow') === '9')
   await food.context.close()
 
   const locator = await browser.newPage()
@@ -67,6 +86,9 @@ try {
   const night = await open(fixture(nearby.player, 1100, { health: 20, hunger: 20, sprintExhaustion: 0, starvationTime: 0 }))
   await night.page.waitForFunction(() => /Health (1[0-9]|[1-9])\/20/.test(document.querySelector('#coordinates')?.textContent ?? ''), undefined, { timeout: 15000 })
   const status = await night.page.locator('#coordinates').innerText()
+  const health = Number(status.match(/Health (\d+)\/20/)?.[1])
+  await night.page.waitForFunction(health => document.querySelector('#health-bar')?.getAttribute('aria-valuenow') === String(health), health)
+  if (await night.page.locator('#hunger-bar').getAttribute('aria-valuenow') !== '20') throw new Error('Mob attack changed hunger bar')
   if (!status.includes('Hunger 20/20')) throw new Error(`Mob attack incorrectly changed player hunger: ${status}`)
   await night.context.close()
   if (errors.length) throw new Error(`Browser errors: ${errors.join(' | ')}`)

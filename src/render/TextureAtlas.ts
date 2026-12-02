@@ -3,10 +3,10 @@ import { BlockId } from '../world/blocks'
 import { isBedBlock } from '../world/BedBlocks'
 
 const TILE_SIZE = 16
-export const ATLAS_COLUMNS = 35
+export const ATLAS_COLUMNS = 37
 
 const palettes = [
-  ['#688e42', '#789e4c', '#81a951', '#5c823b'],
+  ['#55a84d', '#63b458', '#72bf62', '#489743'],
   ['#725438', '#856042', '#936a49', '#668b44'],
   ['#6b503b', '#765940', '#846449', '#5d4634'],
   ['#737a80', '#83898e', '#979a9a', '#626c73'],
@@ -41,6 +41,8 @@ const palettes = [
   ['#593d52', '#714b5e', '#896579', '#3c2d3b'],
   ['#5b4439', '#705442', '#927354', '#3c2d2d'],
   ['#593d52', '#714b5e', '#896579', '#3c2d3b'],
+  ['#416f43', '#4d7c4b', '#598954', '#365f3b'],
+  ['#725438', '#856042', '#936a49', '#668b44'],
 ]
 
 function drawDetails(context: CanvasRenderingContext2D, tile: number, offset: number): void {
@@ -54,6 +56,16 @@ function drawDetails(context: CanvasRenderingContext2D, tile: number, offset: nu
         fill('#3e6b3c', x, 3 + (x % 4), 1, 2)
         fill('#b2bd67', x + 1, 10 + (x % 3), 1, 2)
       }
+      break
+    case 35: // Grove turf keeps its cool, shaded identity.
+      for (let x = 1; x < TILE_SIZE; x += 3) {
+        fill('#294f35', x, 3 + (x % 4), 1, 2)
+        fill('#729969', x + 1, 10 + (x % 3), 1, 2)
+      }
+      break
+    case 36: // Grove grass side has a dark green turf edge over dirt.
+      fill('#294f35', 0, 3, 16, 1)
+      for (let x = 1; x < TILE_SIZE; x += 4) fill('#476f48', x, 4, 2, 1 + (x % 3))
       break
     case 1: // Grassy side: a readable turf edge over dirt.
       fill('#385e35', 0, 3, 16, 1)
@@ -332,10 +344,10 @@ function pixelVariation(tile: number, x: number, y: number): number {
   return (value >>> 16) & 3
 }
 
-export function textureTile(block: BlockId, faceY: number): number {
+export function textureTile(block: BlockId, faceY: number, grove = false): number {
   if (isBedBlock(block)) return faceY > 0 ? block >= BlockId.BedHeadNorth ? 32 : 34 : 33
   switch (block) {
-    case BlockId.Grass: return faceY > 0 ? 0 : faceY < 0 ? 2 : 1
+    case BlockId.Grass: return faceY > 0 ? grove ? 35 : 0 : faceY < 0 ? 2 : grove ? 36 : 1
     case BlockId.Dirt: return 2
     case BlockId.Stone: return 3
     case BlockId.Sand: return 4
@@ -384,7 +396,8 @@ export function createTextureAtlas(): THREE.CanvasTexture {
     for (let y = 0; y < TILE_SIZE; y++) {
       for (let x = 0; x < TILE_SIZE; x++) {
         const swatch = palettes[tile][pixelVariation(tile, x, y)]
-        context.fillStyle = tile === 1 && y < 4 ? palettes[0][pixelVariation(0, x, y)] : swatch
+        context.fillStyle = (tile === 1 || tile === 36) && y < 4
+          ? palettes[tile === 36 ? 35 : 0][pixelVariation(tile === 36 ? 35 : 0, x, y)] : swatch
         context.fillRect(tile * TILE_SIZE + x, y, 1, 1)
       }
     }

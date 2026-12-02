@@ -7,7 +7,7 @@ export const STONE_TOOL_DURABILITY = 132
 export const IRON_TOOL_DURABILITY = 250
 
 function isIronTool(item: ItemId): boolean {
-  return item === ItemId.IronPickaxe || item === ItemId.IronAxe || item === ItemId.IronShovel
+  return item === ItemId.IronPickaxe || item === ItemId.IronAxe || item === ItemId.IronShovel || item === ItemId.IronSword
 }
 
 export function maxToolDurability(item: ItemId): number | null {
@@ -66,7 +66,7 @@ export function isEffectiveTool(block: BlockId, heldItem: ItemId | null): boolea
     case ItemId.WoodenAxe: return heldItem === ItemId.StoneAxe || heldItem === ItemId.IronAxe
     case ItemId.WoodenPickaxe: return heldItem === ItemId.StonePickaxe || heldItem === ItemId.IronPickaxe
     case ItemId.StonePickaxe: return heldItem === ItemId.IronPickaxe
-    case ItemId.WoodenSword: return heldItem === ItemId.StoneSword
+    case ItemId.WoodenSword: return heldItem === ItemId.StoneSword || heldItem === ItemId.IronSword
     case ItemId.WoodenShovel: return heldItem === ItemId.StoneShovel || heldItem === ItemId.IronShovel
     default: return false
   }

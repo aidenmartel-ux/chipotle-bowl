@@ -101,11 +101,11 @@ describe('bounded wildlife and night threats', () => {
     expect(mobs.update(1 / 60, { x: zombie.x, y: 47, z: zombie.z }, true)).toBe(0)
   })
 
-  it('needs five hand hits, three wooden-sword hits or two stone-sword hits', () => {
+  it('needs five hand hits, two wooden-sword hits or one stone-sword hit', () => {
     const world = new World('mob-hits', 3)
     const origin = { x: 0, y: 18.8, z: 0 }
     const direction = { x: 1, y: 0, z: 0 }
-    for (const [item, hits] of [[null, 5], [ItemId.WoodenSword, 3], [ItemId.StoneSword, 2]] as const) {
+    for (const [item, hits] of [[null, 5], [ItemId.WoodenSword, 2], [ItemId.StoneSword, 1], [ItemId.IronSword, 1]] as const) {
       const mobs = new MobSystem(world, 'mob-hits')
       const mob = { id: 'sheep', kind: 'sheep' as const, x: 2, y: 18, z: 0, health: 5, phase: 0, attackDelay: 0,
         heading: 0, desiredHeading: 0, turnTime: 3 }

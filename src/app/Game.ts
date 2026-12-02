@@ -8,7 +8,7 @@ import { bedDirectionFromYaw, bedHeadCell, bedHeight, bedPartner, isBedBlock, re
 import { BLOCK_NAMES, BlockId, type SolidBlock } from '../world/blocks'
 import { DroppedBlock } from '../entities/DroppedBlock'
 import { MobSystem } from '../entities/MobSystem'
-import { ElEmpleado } from '../entities/ElEmpleado'
+import { BOSS_MAX_HEALTH, ElEmpleado } from '../entities/ElEmpleado'
 import { MOB_DROPS, MOB_NAMES } from '../entities/MobLoot'
 import { attackDamage } from '../entities/CombatRules'
 import { Hotbar, type HotbarView, type ItemStack } from '../items/Hotbar'
@@ -113,6 +113,8 @@ export class Game {
     private readonly onHotbarChange: (view: HotbarView) => void,
     private readonly onInventoryRequest: (station: 'personal' | 'workbench' | 'furnace' | 'chest') => void,
     private readonly onMiningProgress: (progress: number, duration: number) => void = () => {},
+    private readonly onBossChange: (health: number, maximum: number, visible: boolean) => void = () => {},
+    private readonly onSurvivalChange: (health: number, hunger: number) => void = () => {},
   ) {
     performance.mark('chipotle-game-start')
     try { this.saveStore = new SaveStore(window.localStorage) }
@@ -210,7 +212,7 @@ export class Game {
     performance.mark('chipotle-meshes-ready')
     this.world.consumeDirtyChunks()
     this.follower = new ElEmpleado(this.world, seed, this.player.position, this.yaw,
-      (x, z) => this.meshes.has(chunkKey(chunkCoordinate(x), chunkCoordinate(z))))
+      (x, z) => this.meshes.has(chunkKey(chunkCoordinate(x), chunkCoordinate(z))), loaded?.data?.boss)
     this.followerVisual = new EmpleadoVisual(this.scene)
 
     const outlineBox = new THREE.BoxGeometry(1.006, 1.006, 1.006)
@@ -238,6 +240,7 @@ export class Game {
     this.resize()
     this.reportHotbar()
     this.reportStatus()
+    this.reportBoss()
     performance.mark('chipotle-game-ready')
     this.animationId = requestAnimationFrame(this.tick)
   }
@@ -459,10 +462,12 @@ export class Game {
         this.camera.getWorldDirection(this.direction)
         const held = this.hotbar.selectedStack?.item
         const damage = attackDamage(held ?? null)
-        const hit = this.mobs.hit(this.camera.position, this.direction, this.target?.distance ?? 3.2, damage)
+        const obstruction = this.target?.distance ?? 3.2
+        const bossDistance = this.follower.targetDistance(this.camera.position, this.direction, obstruction)
+        const hit = this.mobs.hit(this.camera.position, this.direction, bossDistance ?? obstruction, damage)
         if (hit) {
           this.attackCooldown = 0.45
-          if (held === ItemId.WoodenSword || held === ItemId.StoneSword) this.hotbar.damageSelectedTool(held)
+          if (held === ItemId.WoodenSword || held === ItemId.StoneSword || held === ItemId.IronSword) this.hotbar.damageSelectedTool(held)
           if (hit.killed) {
             this.mobVisuals.defeat(hit.mob)
             const drops = MOB_DROPS[hit.mob.kind]
@@ -472,6 +477,22 @@ export class Game {
           this.scheduleSave()
           this.reportHotbar()
           return
+        }
+        if (bossDistance !== null) {
+          const bossHit = this.follower.hit(this.camera.position, this.direction, obstruction, damage)
+          if (bossHit) {
+            this.attackCooldown = 0.45
+            if (held === ItemId.WoodenSword || held === ItemId.StoneSword || held === ItemId.IronSword) this.hotbar.damageSelectedTool(held)
+            if (bossHit.killed) {
+              const state = this.follower.state!
+              this.loot.push({ item: ItemId.BossEmblem, x: state.x, y: state.y + 0.45, z: state.z, age: 0 })
+              this.onStatus('Herobrine defeated. Collect the medallion.')
+            }
+            this.scheduleSave()
+            this.reportHotbar()
+            this.reportBoss()
+            return
+          }
         }
       }
       if (!this.target) return
@@ -679,7 +700,7 @@ export class Game {
     for (let index = this.loot.length - 1; index >= 0; index--) {
       const drop = this.loot[index]
       if (!this.world.getChunk(chunkCoordinate(drop.x), chunkCoordinate(drop.z))) continue
-      drop.age += dt
+      if (drop.item !== ItemId.BossEmblem) drop.age += dt
       if (drop.age >= 120) { this.loot.splice(index, 1); this.scheduleSave(); continue }
       if (Math.hypot(drop.x - this.player.position.x, drop.z - this.player.position.z) > 1.3 ||
         Math.abs(drop.y - this.player.position.y) > 2) continue
@@ -706,6 +727,12 @@ export class Game {
 
   private reportHotbar(): void {
     this.onHotbarChange(this.hotbar.view)
+  }
+
+  private reportBoss(): void {
+    const state = this.follower.state
+    const near = !!state && Math.hypot(state.x - this.player.position.x, state.z - this.player.position.z) <= 24
+    this.onBossChange(this.follower.health, BOSS_MAX_HEALTH, !this.follower.defeated && (near || this.follower.engaged))
   }
 
   private streamAroundPlayer(): void {
@@ -801,6 +828,7 @@ export class Game {
       survival: this.survival.snapshot,
       loot: this.loot.map(drop => ({ ...drop })),
       defeatedMobs: [...this.mobs.defeated],
+      boss: this.follower.progress,
       drops: this.drops.filter(({ item }) => !item.expired).map(({ item }) => ({
         block: item.block, position: { ...item.position }, velocityY: item.velocityY, age: item.age,
       })),
@@ -893,6 +921,7 @@ export class Game {
       z <= MIN_WORLD_CHUNK * CHUNK_SIZE + 0.5 || z >= (MAX_WORLD_CHUNK + 1) * CHUNK_SIZE - 0.5 ? ' · World edge' : ''
     const fallNotice = this.clock.seconds < this.fallNoticeUntil ? ` · ${this.fallNotice}` : ''
     this.onStatus(`X ${x.toFixed(1)} · Y ${y.toFixed(1)} · Z ${z.toFixed(1)} · ${this.clock.label} · Health ${this.survival.health}/20 · Hunger ${this.survival.hunger}/20 · ${item}${targetName}${pickaxeHint}${waterHint}${edgeHint} · Seed ${this.seed} · ${this.world.chunkCount} chunks${fallNotice}${this.saveWarning ? ` · ${this.saveWarning}` : ''}`)
+    this.onSurvivalChange(this.survival.health, this.survival.hunger)
   }
 
   private readonly tick = (now: number): void => {
@@ -948,6 +977,7 @@ export class Game {
       this.statusTimer += delta
       if (this.statusTimer > 0.25) {
         this.reportStatus()
+        this.reportBoss()
         this.statusTimer = 0
       }
       this.autosaveTimer += delta

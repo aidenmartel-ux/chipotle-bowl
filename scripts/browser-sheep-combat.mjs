@@ -56,7 +56,7 @@ try {
   await page.locator('#play').click()
   await page.waitForFunction(() => document.pointerLockElement instanceof HTMLCanvasElement)
   await page.waitForTimeout(500)
-  const hits = Math.ceil(health / 2)
+  const hits = Math.ceil(health / 4)
   for (let hit = 0; hit < hits; hit++) {
     await page.locator('canvas').dispatchEvent('mousedown', { button: 0 })
     if (hit < hits - 1) await page.waitForTimeout(900)

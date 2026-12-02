@@ -32,9 +32,9 @@ try {
     renderer.setSize(720, 520)
     document.body.append(renderer.domElement)
     renderer.render(scene, camera)
-    const group = scene.getObjectByName('El Empleado')
-    return { count: scene.children.filter(part => part.name === 'El Empleado').length,
-      parts: group?.children.map(part => part.name), label: group?.getObjectByName('El Empleado name')?.visible,
+    const group = scene.getObjectByName('Herobrine')
+    return { count: scene.children.filter(part => part.name === 'Herobrine').length,
+      parts: group?.children.map(part => part.name), label: group?.getObjectByName('Herobrine name')?.visible,
       drawCalls: renderer.info.render.calls }
   })
   const screenshot = join(tmpdir(), 'chipotle-el-empleado-visual.png')

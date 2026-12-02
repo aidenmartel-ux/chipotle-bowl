@@ -108,6 +108,18 @@ describe('versioned local saves', () => {
     expect(parseSave(JSON.stringify(save), save.seed)).toEqual(save)
   })
 
+  it('keeps boss health and unique reward across v1 reloads while accepting old saves', () => {
+    const old = snapshot('boss-save')
+    expect(parseSave(JSON.stringify(old), old.seed)).toEqual(old)
+    const damaged = { ...old, boss: { health: 73, defeated: false } }
+    expect(parseSave(JSON.stringify(damaged), old.seed)).toEqual(damaged)
+    const defeated = { ...old, boss: { health: 0, defeated: true }, loot: [{ item: ItemId.BossEmblem, x: 1.5, y: 18, z: 2.5, age: 0 }] }
+    expect(parseSave(JSON.stringify(defeated), old.seed)).toEqual(defeated)
+    expect(parseSave(JSON.stringify({ ...old, boss: { health: 151, defeated: false } }), old.seed)).toBeNull()
+    expect(parseSave(JSON.stringify({ ...old, boss: { health: 0, defeated: false } }), old.seed)).toBeNull()
+    expect(parseSave(JSON.stringify({ ...old, boss: { health: 1, defeated: true } }), old.seed)).toBeNull()
+  })
+
   it('rejects malformed, incompatible, and oversized save data without partial restoration', () => {
     const good = snapshot()
     expect(parseSave('{', good.seed)).toBeNull()

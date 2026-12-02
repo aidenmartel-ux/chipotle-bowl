@@ -68,7 +68,7 @@ export class EmpleadoVisual {
     this.labelTexture = new THREE.CanvasTexture(canvas)
     this.labelMaterial = new THREE.SpriteMaterial({ map: this.labelTexture, transparent: true, depthWrite: false })
     this.label = new THREE.Sprite(this.labelMaterial)
-    this.label.name = 'El Empleado name'
+    this.label.name = 'Herobrine name'
     this.label.position.y = 2.65
     this.label.scale.set(3.2, 0.8, 1)
     this.group.add(this.label)
@@ -79,8 +79,10 @@ export class EmpleadoVisual {
   update(state: EmpleadoState | null, active: boolean): void {
     this.group.visible = active && state !== null
     if (!state || !active) return
-    this.group.position.set(state.x, state.y, state.z)
+    this.group.position.set(state.x, state.y - (state.dying ? Math.min(0.55, state.deathAge / 0.7 * 0.55) : 0), state.z)
     this.group.rotation.y = -state.heading - Math.PI / 2
+    this.group.rotation.z = state.dying ? Math.min(1.25, state.deathAge / 0.7 * 1.25) : state.hurtTime > 0 ? 0.08 : 0
+    this.shirt.emissive.set(state.hurtTime > 0 ? '#6c2421' : '#000000')
     const stride = state.moving ? Math.sin(state.phase * 10) * 0.38 : 0
     this.leftLeg.rotation.x = stride
     this.rightLeg.rotation.x = -stride

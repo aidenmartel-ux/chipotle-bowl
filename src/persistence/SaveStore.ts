@@ -6,6 +6,7 @@ import { validSurvival, type SavedSurvival } from '../player/SurvivalStats'
 import { BlockId, isBlockId, isSolid, type SolidBlock } from '../world/blocks'
 import { WORLD_HEIGHT } from '../world/coordinates'
 import { validWorldTime } from '../world/WorldClock'
+import { BOSS_MAX_HEALTH, type BossProgress } from '../entities/ElEmpleado'
 
 export type SavedEdit = [number, number, number, BlockId]
 export type SavedDrop = { block: SolidBlock; position: Position; velocityY: number; age: number }
@@ -22,6 +23,7 @@ export type SaveData = {
   survival?: SavedSurvival
   loot?: SavedLoot[]
   defeatedMobs?: string[]
+  boss?: BossProgress
   drops: SavedDrop[]
   chests?: SavedChest[]
 }
@@ -97,6 +99,12 @@ function validSaveData(parsed: unknown, seed: string): parsed is SaveData {
   }))) return false
   if (data.defeatedMobs !== undefined && (!Array.isArray(data.defeatedMobs) || data.defeatedMobs.length > 2048 ||
     !data.defeatedMobs.every(id => typeof id === 'string' && /^-?\d+,-?\d+,(sheep|chicken|cow|zombie)$/.test(id)))) return false
+  if (data.boss !== undefined) {
+    const boss = record(data.boss)
+    if (!boss || typeof boss.defeated !== 'boolean' || !Number.isInteger(boss.health) ||
+      Number(boss.health) < 0 || Number(boss.health) > BOSS_MAX_HEALTH ||
+      (boss.defeated ? boss.health !== 0 : boss.health === 0)) return false
+  }
   if (!Array.isArray(data.drops) || data.drops.length > MAX_DROPS || !data.drops.every(drop => {
     const item = record(drop)
     return !!item && isBlockId(item.block) && isSolid(item.block) &&

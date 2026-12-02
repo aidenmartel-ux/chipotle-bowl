@@ -5,8 +5,10 @@ import { bedHeight, isBedBlock } from '../world/BedBlocks'
 import { BlockId, isSolid } from '../world/blocks'
 import { WORLD_HEIGHT } from '../world/coordinates'
 
-export const EL_EMPLEADO_NAME = 'El Empleado'
-export type EmpleadoState = Position & { heading: number; phase: number; moving: boolean }
+export const EL_EMPLEADO_NAME = 'Herobrine'
+export const BOSS_MAX_HEALTH = 150
+export type BossProgress = { health: number; defeated: boolean }
+export type EmpleadoState = Position & { heading: number; phase: number; moving: boolean; hurtTime: number; dying: boolean; deathAge: number }
 type Mode = 'hold' | 'follow' | 'retreat'
 const RADIUS = 0.32
 const HEIGHT = 2.2
@@ -18,9 +20,14 @@ function approach(value: number, target: number, amount: number): number {
   return value + Math.max(-amount, Math.min(amount, target - value))
 }
 
-/** One non-combat follower. Its position is reconstructed from the player on each world load. */
+/** One terrain-safe follower that can be fought without adding hostile AI. */
 export class ElEmpleado {
   private current: EmpleadoState | null = null
+  private bossHealth = BOSS_MAX_HEALTH
+  private bossDefeated = false
+  private deathTime = 0
+  private hitDelay = 0
+  private combatTime = 0
   private mode: Mode = 'hold'
   private observationTime = 0
   private observed = false
@@ -41,14 +48,66 @@ export class ElEmpleado {
     player: Position,
     yaw: number,
     private readonly visibleCell: (x: number, z: number) => boolean,
+    saved?: BossProgress,
   ) {
-    this.current = this.findArrival(player, yaw, 0, false)
+    if (saved) { this.bossHealth = saved.health; this.bossDefeated = saved.defeated }
+    this.current = this.bossDefeated ? null : this.findArrival(player, yaw, 0, false)
   }
 
   get state(): EmpleadoState | null { return this.current ? { ...this.current } : null }
+  get health(): number { return this.bossHealth }
+  get defeated(): boolean { return this.bossDefeated }
+  get progress(): BossProgress { return { health: this.bossHealth, defeated: this.bossDefeated } }
+  get engaged(): boolean { return this.combatTime > 0 }
+
+  targetDistance(origin: Position, direction: Position, obstruction: number): number | null {
+    const npc = this.current
+    if (!npc || this.bossDefeated || !this.visibleCell(Math.floor(npc.x), Math.floor(npc.z))) return null
+    let nearest = Math.min(3.2, obstruction)
+    let hit = false
+    for (const height of [0.8, 1.75]) {
+      const dx = npc.x - origin.x, dy = npc.y + height - origin.y, dz = npc.z - origin.z
+      const along = dx * direction.x + dy * direction.y + dz * direction.z
+      if (along < 0 || along >= nearest) continue
+      const miss = (dx - direction.x * along) ** 2 + (dy - direction.y * along) ** 2 + (dz - direction.z * along) ** 2
+      if (miss > 0.62 ** 2) continue
+      nearest = along
+      hit = true
+    }
+    return hit ? nearest : null
+  }
+
+  hit(origin: Position, direction: Position, obstruction: number, damage: number): { killed: boolean; health: number } | null {
+    if (this.hitDelay > 0 || !Number.isFinite(damage) || damage <= 0 || this.targetDistance(origin, direction, obstruction) === null) return null
+    this.bossHealth = Math.max(0, this.bossHealth - damage)
+    this.hitDelay = 0.45
+    this.combatTime = 10
+    const npc = this.current!
+    npc.hurtTime = 0.28
+    npc.moving = false
+    const knockX = npc.x + direction.x * 0.18, knockZ = npc.z + direction.z * 0.18
+    const ground = this.groundAt(knockX, knockZ, npc.y)
+    if (ground !== null && Math.abs(ground - npc.y) <= 0.3) { npc.x = knockX; npc.z = knockZ }
+    if (this.bossHealth === 0) {
+      this.bossDefeated = true
+      this.deathTime = 0.7
+      npc.dying = true
+      npc.deathAge = 0
+      this.combatTime = 0
+    }
+    return { killed: this.bossDefeated, health: this.bossHealth }
+  }
 
   update(dt: number, player: Position, yaw: number, pitch = 0): void {
     if (dt <= 0 || dt > 0.1) return
+    this.hitDelay = Math.max(0, this.hitDelay - dt)
+    if (this.bossDefeated) {
+      this.deathTime = Math.max(0, this.deathTime - dt)
+      if (this.current) { this.current.phase += dt; this.current.deathAge += dt; this.current.hurtTime = Math.max(0, this.current.hurtTime - dt) }
+      if (this.deathTime === 0) this.current = null
+      return
+    }
+    this.combatTime = Math.max(0, this.combatTime - dt)
     this.retryDelay = Math.max(0, this.retryDelay - dt)
     this.relocationDelay = Math.max(0, this.relocationDelay - dt)
     if (!this.current) {
@@ -60,6 +119,7 @@ export class ElEmpleado {
     }
     const npc = this.current
     npc.phase += dt
+    npc.hurtTime = Math.max(0, npc.hurtTime - dt)
     const distance = Math.hypot(player.x - npc.x, player.z - npc.z)
     this.observationTime -= dt
     if (this.observationTime <= 0) {
@@ -84,7 +144,8 @@ export class ElEmpleado {
     }
     if (!active || !grounded) { npc.moving = false; return }
 
-    if (distance > 24) this.mode = 'follow'
+    if (this.combatTime > 0) this.mode = distance > 2.8 ? 'follow' : 'hold'
+    else if (distance > 24) this.mode = 'follow'
     else if (distance < 16) this.mode = 'retreat'
     else if (this.mode === 'follow' && distance <= 22 || this.mode === 'retreat' && distance >= 18) this.mode = 'hold'
 
@@ -97,18 +158,19 @@ export class ElEmpleado {
     this.wanderTime = Math.max(0, this.wanderTime - dt)
     this.watchPause = Math.max(0, this.watchPause - dt)
     const bucket = Math.floor(npc.phase / 6)
-    if (this.observed && this.mode === 'follow' && bucket !== this.watchBucket) {
+    if (this.combatTime === 0 && this.observed && this.mode === 'follow' && bucket !== this.watchBucket) {
       this.watchBucket = bucket
       this.watchPause = 0.65
     }
     this.detourTime = Math.max(0, this.detourTime - dt)
     let target = this.mode === 'retreat' ? toward + Math.PI : toward
     let speed = this.mode === 'follow' ? 3.5 : this.mode === 'retreat' ? 4.1 : 0
+    if (this.combatTime > 0) speed = distance > 2.8 ? 2.4 : 0
     if (this.mode === 'hold' && !this.observed && this.wanderTime > 0 && distance > 18.5 && distance < 21.5) {
       target = toward + (this.hash() % 2 ? 1 : -1) * Math.PI / 2
       speed = 0.65
     }
-    if (this.watchPause > 0) { target = toward; speed = 0 }
+    if (this.watchPause > 0 && this.combatTime === 0) { target = toward; speed = 0 }
     if (this.detourTime > 0 && speed > 0) target = this.detourHeading
     const difference = wrapAngle(target - npc.heading)
     npc.heading = wrapAngle(npc.heading + Math.max(-2.2 * dt, Math.min(2.2 * dt, difference)))
@@ -150,7 +212,7 @@ export class ElEmpleado {
       const surfaceY = this.world.surfaceHeight(Math.floor(x), Math.floor(z)) + 1
       const y = this.groundAt(x, z, surfaceY)
       if (y === null || Math.abs(y - surfaceY) > 1) continue
-      const candidate = { x, y, z, heading: Math.atan2(player.z - z, player.x - x), phase: this.hash() % 100, moving: false }
+      const candidate = { x, y, z, heading: Math.atan2(player.z - z, player.x - x), phase: this.hash() % 100, moving: false, hurtTime: 0, dying: false, deathAge: 0 }
       if (hiddenOnly && this.inViewCone(player, yaw, pitch, candidate)) continue
       return candidate
     }

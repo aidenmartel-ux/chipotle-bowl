@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ElEmpleado, EL_EMPLEADO_NAME } from '../src/entities/ElEmpleado'
+import { BOSS_MAX_HEALTH, ElEmpleado, EL_EMPLEADO_NAME } from '../src/entities/ElEmpleado'
 import { World } from '../src/world/World'
 import { BlockId } from '../src/world/blocks'
 
@@ -23,11 +23,52 @@ const distanceTo = (npc: { x: number; z: number }, target: { x: number; z: numbe
   Math.hypot(npc.x - target.x, npc.z - target.z)
 
 describe('El Empleado follower', () => {
+  it('can be caught by a sprinting player on safe ground before a fight starts', () => {
+    const boss = new ElEmpleado(new FlatWorld(), 'sprint-catch', player, 0, visible)
+    const runner = { ...player }
+    let reached = false
+    for (let frame = 0; frame < 360; frame++) {
+      const npc = boss.state!
+      const distance = Math.hypot(npc.x - runner.x, npc.z - runner.z)
+      if (distance < 3) { reached = true; break }
+      runner.x += (npc.x - runner.x) / distance * 7.8 / 60
+      runner.z += (npc.z - runner.z) / distance * 7.8 / 60
+      boss.update(1 / 60, runner, 0)
+    }
+    expect(reached).toBe(true)
+    expect(boss.relocations).toBe(0)
+  })
+  it('keeps combat reachable, ignores repeated hits, dies once, and restores its final state', () => {
+    const world = new FlatWorld()
+    const boss = new ElEmpleado(world, 'boss-combat', player, 0, visible)
+    expect(boss.health).toBe(BOSS_MAX_HEALTH)
+    for (let hit = 0; hit < 17; hit++) {
+      const npc = boss.state!
+      const origin = { x: npc.x, y: npc.y + 1.1, z: npc.z - 2 }
+      const direction = { x: 0, y: 0, z: 1 }
+      expect(boss.targetDistance(origin, direction, 3.2)).not.toBeNull()
+      expect(boss.targetDistance({ ...origin, y: npc.y + 1.83 }, direction, 3.2)).not.toBeNull()
+      expect(boss.targetDistance(origin, direction, 1)).toBeNull()
+      const result = boss.hit(origin, direction, 3.2, 9)
+      expect(result?.killed).toBe(hit === 16)
+      expect(boss.hit(origin, direction, 3.2, 9)).toBeNull()
+      if (hit < 16) {
+        for (let frame = 0; frame < 30; frame++) boss.update(1 / 60, { ...origin, y: npc.y }, 0)
+        expect(Math.hypot(boss.state!.x - origin.x, boss.state!.z - origin.z)).toBeLessThan(4)
+      }
+    }
+    expect(boss.progress).toEqual({ health: 0, defeated: true })
+    for (let frame = 0; frame < 45; frame++) boss.update(1 / 60, player, 0)
+    expect(boss.state).toBeNull()
+    expect(boss.hit({ x: 0.5, y: 22, z: 0.5 }, { x: 0, y: 0, z: 1 }, 3.2, 9)).toBeNull()
+    expect(new ElEmpleado(world, 'boss-combat', player, 0, visible, boss.progress).state).toBeNull()
+    expect(new ElEmpleado(world, 'boss-combat', player, 0, visible, { health: 73, defeated: false }).health).toBe(73)
+  })
   it('initializes exactly one safe, deterministic character around 20 blocks away', () => {
     const world = new FlatWorld()
     const first = new ElEmpleado(world, 'one-follower', player, 0, visible)
     const second = new ElEmpleado(world, 'one-follower', player, 0, visible)
-    expect(EL_EMPLEADO_NAME).toBe('El Empleado')
+    expect(EL_EMPLEADO_NAME).toBe('Herobrine')
     expect(first.state).toEqual(second.state)
     expect(first.state).not.toBeNull()
     expect(distanceTo(first.state!, player)).toBeGreaterThanOrEqual(18)

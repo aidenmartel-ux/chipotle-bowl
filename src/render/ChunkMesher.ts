@@ -81,7 +81,8 @@ export function meshChunk(world: World, chunk: Chunk): THREE.BufferGeometry {
 
           const bucket = block === BlockId.Glass ? glass : block === BlockId.Water ? water : opaque
           const offset = bucket.positions.length / 3
-          const [u0, v0, u1, v1] = TILE_UVS[textureTile(block, ny)]
+          const grove = block === BlockId.Grass && world.biomeAt(chunk.x * CHUNK_SIZE + x, chunk.z * CHUNK_SIZE + z) === 'umbral-grove'
+          const [u0, v0, u1, v1] = TILE_UVS[textureTile(block, ny, grove)]
           for (let i = 0; i < 4; i++) {
             const [px, py, pz] = face.corners[i]
             bucket.positions.push(x + px, y + (py === 1 ? height : 0), z + pz)

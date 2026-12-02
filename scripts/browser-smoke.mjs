@@ -106,7 +106,7 @@ try {
     const response = await page.request.get(`${url}/assets/items/${file}.png`)
     if (!response.ok() || !response.headers()['content-type']?.includes('image/png')) throw new Error(`Missing item icon: ${file}`)
   }
-  const svgIcons = ['cobblestone', 'furnace', 'smooth-stone', 'glass', 'lantern', 'chest', 'iron-ore', 'iron-ingot', 'iron-block', 'charcoal', 'stone-bricks', 'sandstone', 'charcoal-block', 'cut-sandstone', 'stone-tiles', 'dark-log', 'dark-leaves', 'dark-planks', 'wool', 'raw-mutton', 'cooked-mutton', 'rotten-flesh', 'bed', 'raw-chicken', 'feather', 'raw-beef', 'leather']
+  const svgIcons = ['cobblestone', 'furnace', 'smooth-stone', 'glass', 'lantern', 'chest', 'iron-ore', 'iron-ingot', 'iron-block', 'charcoal', 'stone-bricks', 'sandstone', 'charcoal-block', 'cut-sandstone', 'stone-tiles', 'dark-log', 'dark-leaves', 'dark-planks', 'wool', 'raw-mutton', 'cooked-mutton', 'rotten-flesh', 'bed', 'raw-chicken', 'feather', 'raw-beef', 'leather', 'boss-emblem']
   for (const file of svgIcons) {
     const response = await page.request.get(`${url}/assets/items/${file}.svg`)
     if (!response.ok() || !response.headers()['content-type']?.includes('image/svg+xml')) throw new Error(`Missing item icon: ${file}`)
@@ -119,12 +119,12 @@ try {
     }, kind)
     if (!icons[0] || !icons[1] || icons[0].image !== icons[1].image || icons[1].filter === 'none') throw new Error(`Stone ${kind} did not reuse the wooden silhouette with a stone palette: ${JSON.stringify(icons)}`)
   }
-  for (const kind of ['axe', 'pickaxe', 'shovel']) {
+  for (const kind of ['axe', 'pickaxe', 'shovel', 'sword']) {
     const icons = await page.evaluate(kind => [document.querySelector(`.slot-color.${kind}`), document.querySelector(`.slot-color.iron-${kind}`)]
       .map(icon => icon ? { image: getComputedStyle(icon).backgroundImage, filter: getComputedStyle(icon).filter } : null), kind)
     if (!icons[0] || !icons[1] || icons[0].image !== icons[1].image || icons[1].filter === 'none') throw new Error(`Iron ${kind} did not reuse the base silhouette with a metal palette: ${JSON.stringify(icons)}`)
   }
-  if (await page.locator('[data-recipe]').count() !== 29) throw new Error('Expected twenty-nine crafting recipes')
+  if (await page.locator('[data-recipe]').count() !== 30) throw new Error('Expected thirty crafting recipes')
   if (await page.locator('[data-recipe]:visible').count() !== 11) throw new Error('Personal crafting exposed table-only recipes')
   await page.locator('#recipe-search').focus()
   await page.keyboard.press('KeyE')
@@ -487,7 +487,7 @@ try {
   ironSave.drops = []
   ironSave.player = { x: 0.5, y: 18, z: 0.5, yaw: 0, pitch: 0 }
   ironSave.inventory = {
-    slots: [{ item: 26, count: 7 }, { item: 7, count: 7 }, { item: 8, count: 6 }, ...Array(5).fill(null)],
+    slots: [{ item: 26, count: 9 }, { item: 7, count: 9 }, { item: 8, count: 7 }, ...Array(5).fill(null)],
     inventory: Array(24).fill(null), crafting: Array(9).fill(null),
     cursor: null, cursorSource: null, selected: 0,
   }
@@ -505,25 +505,25 @@ try {
   await ironPage.locator('[data-smelt="iron-ingot"]').click()
   if (await ironPage.locator('.pattern-cell .iron-ore').count() !== 1) throw new Error('Iron ore input was not previewed')
   if (!await ironPage.locator('#crafting-feedback').innerText().then(text => text.includes('Y 2–15'))) throw new Error('Iron ore depth guidance was missing')
-  for (let i = 0; i < 7; i++) await ironPage.locator('#craft-output').click()
+  for (let i = 0; i < 9; i++) await ironPage.locator('#craft-output').click()
   const ironSlots = await ironPage.locator('.palette-slot').evaluateAll(slots => slots.map(slot => slot.getAttribute('title')))
-  if (!ironSlots.some(title => title?.includes('Lingote de hierro ×7'))) throw new Error(`Furnace did not make seven iron ingots: ${JSON.stringify(ironSlots)}`)
+  if (!ironSlots.some(title => title?.includes('Lingote de hierro ×9'))) throw new Error(`Furnace did not make nine iron ingots: ${JSON.stringify(ironSlots)}`)
   await ironPage.locator('#recipe-mode').click()
-  for (const recipe of ['iron-pickaxe', 'iron-axe', 'iron-shovel']) {
+  for (const recipe of ['iron-pickaxe', 'iron-axe', 'iron-shovel', 'iron-sword']) {
     await ironPage.locator(`[data-recipe="${recipe}"]`).click()
     await ironPage.locator('#craft-output').click()
   }
   const craftedIron = await ironPage.locator('.palette-slot').evaluateAll(slots => slots.map(slot => slot.getAttribute('title')))
-  for (const name of ['Pico de hierro', 'Hacha de hierro', 'Pala de hierro']) {
+  for (const name of ['Pico de hierro', 'Hacha de hierro', 'Pala de hierro', 'Espada de hierro']) {
     if (!craftedIron.some(title => title?.includes(name) && title.includes('Durability 250/250'))) throw new Error(`Iron ${name} was not crafted at the nearby workbench: ${JSON.stringify(craftedIron)}`)
   }
   await ironPage.waitForFunction(() => {
     const slots = JSON.parse(localStorage.getItem('chipotle-bowl:save:v1:chipotle-bowl') ?? '{}').inventory?.slots ?? []
-    return [28, 29, 30].every(item => slots.some(slot => slot?.item === item))
+    return [28, 29, 30, 50].every(item => slots.some(slot => slot?.item === item))
   })
   await ironPage.reload({ waitUntil: 'networkidle' })
   const restoredIron = await ironPage.locator('.palette-slot').evaluateAll(slots => slots.map(slot => slot.getAttribute('title')))
-  if (!['Pico de hierro', 'Hacha de hierro', 'Pala de hierro'].every(name => restoredIron.some(title => title?.includes(name) && title.includes('Durability 250/250')))) throw new Error('Iron tools did not survive reload')
+  if (!['Pico de hierro', 'Hacha de hierro', 'Pala de hierro', 'Espada de hierro'].every(name => restoredIron.some(title => title?.includes(name) && title.includes('Durability 250/250')))) throw new Error('Iron tools did not survive reload')
   if (ironErrors.length) throw new Error(`Iron browser errors: ${JSON.stringify(ironErrors)}`)
   await ironContext.close()
 

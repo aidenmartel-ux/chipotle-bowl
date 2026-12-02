@@ -40,8 +40,8 @@ async function instrument() {
     const updateVisual = EmpleadoVisual.prototype.update
     EmpleadoVisual.prototype.update = function (...args) {
       updateVisual.apply(this, args)
-      const character = this.scene.getObjectByName('El Empleado')
-      window.__empleadoVisual = { count: this.scene.children.filter(part => part.name === 'El Empleado').length,
+      const character = this.scene.getObjectByName('Herobrine')
+      window.__empleadoVisual = { count: this.scene.children.filter(part => part.name === 'Herobrine').length,
         visible: character?.visible, parts: character?.children.map(part => part.name) ?? [] }
     }
   })
@@ -66,7 +66,7 @@ try {
   const initialPlayer = playerFromHud(await page.locator('#coordinates').innerText())
   const initialDistance = distance(initial.npc, initialPlayer)
   if (initialDistance < 18 || initialDistance > 22 || initial.visual.count !== 1 ||
-    !['black-shirt', 'brown-apron', 'pepper-emblem', 'square-head', 'glowing-eye', 'El Empleado name'].every(part => initial.visual.parts.includes(part)))
+    !['black-shirt', 'brown-apron', 'pepper-emblem', 'square-head', 'glowing-eye', 'Herobrine name'].every(part => initial.visual.parts.includes(part)))
     throw new Error(`Unsafe or incomplete first appearance: ${JSON.stringify({ initial, initialPlayer, initialDistance })}`)
 
   await page.keyboard.down('KeyW')
@@ -127,7 +127,7 @@ try {
   const reloadedPlayer = playerFromHud(await page.locator('#coordinates').innerText())
   const reloadDistance = distance(afterReload.npc, reloadedPlayer)
   if (afterReload.count !== 1 || afterReload.instances !== 1 || reloadDistance < 18 || reloadDistance > 22 ||
-    'empleado' in afterReload.save || errors.length) throw new Error(`Follower reload failed: ${JSON.stringify({ afterReload, reloadDistance, errors })}`)
+    'empleado' in afterReload.save || afterReload.save.version !== 1 || afterReload.save.boss?.health !== 150 || errors.length) throw new Error(`Follower reload failed: ${JSON.stringify({ afterReload, reloadDistance, errors })}`)
   await page.evaluate(() => { window.__empleadoTrace = [] })
   const beforeApproach = afterReload.npc
   const beforeApproachPlayer = playerFromHud(await page.locator('#coordinates').innerText())
@@ -149,7 +149,7 @@ try {
       relocations: approach.relocations, errors })}`)
   console.log(JSON.stringify({ initialDistance, npcTravel, traveledDistance, maxStep, relocations: afterTravel.events,
     movementSamples, clippedSamples, maxGroundStep, maxTurnStep, pauseStable: true, reloadDistance, closestApproach: closest,
-    retreatDistance: finalDistance, singleInstance: true, saveSchemaUnchanged: true, errors }))
+    retreatDistance: finalDistance, singleInstance: true, saveVersion1: true, errors }))
 } finally {
   await browser.close()
 }

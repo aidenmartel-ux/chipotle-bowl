@@ -321,6 +321,16 @@ describe('visible faces', () => {
 })
 
 describe('block texture atlas', () => {
+  it('uses brighter meadow grass and separate dark grove turf without changing dirt', () => {
+    expect(textureTile(BlockId.Grass, 1, false)).toBe(0)
+    expect(textureTile(BlockId.Grass, 1, true)).toBe(35)
+    expect(textureTile(BlockId.Grass, 0, false)).toBe(1)
+    expect(textureTile(BlockId.Grass, 0, true)).toBe(36)
+    expect(textureTile(BlockId.Grass, -1, false)).toBe(2)
+    expect(textureTile(BlockId.Grass, -1, true)).toBe(2)
+    expect(textureTile(BlockId.Dirt, 1, false)).toBe(textureTile(BlockId.Dirt, 1, true))
+    expect(textureTile(BlockId.Log, 0, false)).toBe(textureTile(BlockId.Log, 0, true))
+  })
   it('maps every placeable block to a valid tile on both top and sides', () => {
     for (const block of [BlockId.Grass, BlockId.Dirt, BlockId.Stone, BlockId.Sand, BlockId.Log, BlockId.Leaves, BlockId.Planks, BlockId.Workbench, BlockId.Cobblestone, BlockId.Furnace, BlockId.SmoothStone, BlockId.Glass, BlockId.Lantern, BlockId.Chest, BlockId.IronOre, BlockId.IronBlock, BlockId.StoneBricks, BlockId.Sandstone, BlockId.CharcoalBlock, BlockId.CutSandstone, BlockId.StoneTiles, BlockId.DarkLog, BlockId.DarkLeaves, BlockId.DarkPlanks, BlockId.Water, BlockId.Bed]) {
       for (const faceY of [0, 1] as const) {

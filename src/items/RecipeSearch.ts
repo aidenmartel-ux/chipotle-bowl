@@ -24,6 +24,8 @@ export const ENGLISH_ITEM_NAMES: Record<ItemId, string> = {
   [ItemId.StoneAxe]: 'stone axe',
   [ItemId.StonePickaxe]: 'stone pickaxe',
   [ItemId.StoneSword]: 'stone sword',
+  [ItemId.IronSword]: 'iron sword',
+  [ItemId.BossEmblem]: 'watcher medallion',
   [ItemId.StoneShovel]: 'stone shovel',
   [ItemId.StoneHoe]: 'stone hoe',
   [ItemId.Furnace]: 'furnace',
