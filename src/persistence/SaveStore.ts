@@ -96,7 +96,7 @@ function validSaveData(parsed: unknown, seed: string): parsed is SaveData {
       loot.y >= 0 && loot.y < WORLD_HEIGHT && finite(loot.age) && loot.age >= 0 && loot.age < 120
   }))) return false
   if (data.defeatedMobs !== undefined && (!Array.isArray(data.defeatedMobs) || data.defeatedMobs.length > 2048 ||
-    !data.defeatedMobs.every(id => typeof id === 'string' && /^-?\d+,-?\d+,(sheep|zombie)$/.test(id)))) return false
+    !data.defeatedMobs.every(id => typeof id === 'string' && /^-?\d+,-?\d+,(sheep|chicken|zombie)$/.test(id)))) return false
   if (!Array.isArray(data.drops) || data.drops.length > MAX_DROPS || !data.drops.every(drop => {
     const item = record(drop)
     return !!item && isBlockId(item.block) && isSolid(item.block) &&

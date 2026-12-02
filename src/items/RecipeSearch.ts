@@ -51,6 +51,8 @@ export const ENGLISH_ITEM_NAMES: Record<ItemId, string> = {
   [ItemId.CookedMutton]: 'cooked mutton',
   [ItemId.RottenFlesh]: 'rotten flesh',
   [ItemId.Bed]: 'bed sleeping',
+  [ItemId.RawChicken]: 'raw chicken chicken meat',
+  [ItemId.Feather]: 'feather',
 }
 
 const RECIPE_ALIASES: Partial<Record<RecipeId, string>> = {

@@ -47,6 +47,8 @@ export const enum ItemId {
   CookedMutton = 43,
   RottenFlesh = 44,
   Bed = 45,
+  RawChicken = 46,
+  Feather = 47,
 }
 
 export type ItemDefinition = {
@@ -102,6 +104,8 @@ export const ITEMS: Record<ItemId, ItemDefinition> = {
   [ItemId.CookedMutton]: { name: 'Cordero cocido', maxStack: 64, block: null, category: 'material' },
   [ItemId.RottenFlesh]: { name: 'Carne podrida', maxStack: 64, block: null, category: 'material' },
   [ItemId.Bed]: { name: 'Cama', maxStack: 64, block: BlockId.Bed, category: 'block' },
+  [ItemId.RawChicken]: { name: 'Pollo crudo', maxStack: 64, block: null, category: 'material' },
+  [ItemId.Feather]: { name: 'Pluma', maxStack: 64, block: null, category: 'material' },
 }
 
 export function itemForBlock(block: SolidBlock): ItemId {

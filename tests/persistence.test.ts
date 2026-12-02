@@ -89,6 +89,17 @@ describe('versioned local saves', () => {
     expect(parseSave(JSON.stringify({ ...current, loot: [{ ...current.loot[0], age: 121 }] }), base.seed)).toBeNull()
   })
 
+  it('restores chicken loot and defeats without changing the v1 save format', () => {
+    const save = snapshot('chicken-save')
+    save.loot = [{ item: ItemId.RawChicken, x: -2.5, y: 18, z: 3.5, age: 2 },
+      { item: ItemId.Feather, x: -2.5, y: 18, z: 3.5, age: 2 }]
+    save.inventory = { ...save.inventory, slots: save.inventory.slots.map((stack, index) =>
+      index === 1 ? { item: ItemId.Feather, count: 3 } : stack) }
+    save.defeatedMobs = ['-2,1,chicken']
+    expect(parseSave(JSON.stringify(save), save.seed)).toEqual(save)
+    expect(parseSave(JSON.stringify(snapshot('old-save')), 'old-save')).toEqual(snapshot('old-save'))
+  })
+
   it('rejects malformed, incompatible, and oversized save data without partial restoration', () => {
     const good = snapshot()
     expect(parseSave('{', good.seed)).toBeNull()

@@ -8,6 +8,7 @@ import { bedDirectionFromYaw, bedHeadCell, bedHeight, bedPartner, isBedBlock, re
 import { BLOCK_NAMES, BlockId, type SolidBlock } from '../world/blocks'
 import { DroppedBlock } from '../entities/DroppedBlock'
 import { MobSystem } from '../entities/MobSystem'
+import { MOB_DROPS, MOB_NAMES } from '../entities/MobLoot'
 import { attackDamage } from '../entities/CombatRules'
 import { Hotbar, type HotbarView, type ItemStack } from '../items/Hotbar'
 import { ITEMS, ItemId, blockForItem, itemForBlock } from '../items/ItemRegistry'
@@ -456,9 +457,9 @@ export class Game {
           if (held === ItemId.WoodenSword || held === ItemId.StoneSword) this.hotbar.damageSelectedTool(held)
           if (hit.killed) {
             this.mobVisuals.defeat(hit.mob)
-            const drops = hit.mob.kind === 'sheep' ? [ItemId.Wool, ItemId.RawMutton] : [ItemId.RottenFlesh]
+            const drops = MOB_DROPS[hit.mob.kind]
             for (const item of drops) this.loot.push({ item, x: hit.mob.x, y: hit.mob.y + 0.45, z: hit.mob.z, age: 0 })
-            this.onStatus(`${hit.mob.kind === 'sheep' ? 'Sheep' : 'Zombie'} defeated. Collect its drops.`)
+            this.onStatus(`${MOB_NAMES[hit.mob.kind]} defeated. Collect its drops.`)
           }
           this.scheduleSave()
           this.reportHotbar()
@@ -470,8 +471,8 @@ export class Game {
       this.clearMining()
     } else {
       const food = this.hotbar.selectedStack?.item
-      if (food === ItemId.RawMutton || food === ItemId.CookedMutton || food === ItemId.RottenFlesh) {
-        if (this.survival.eat(food === ItemId.CookedMutton ? 7 : food === ItemId.RawMutton ? 4 : 1)) {
+      if (food === ItemId.RawMutton || food === ItemId.CookedMutton || food === ItemId.RottenFlesh || food === ItemId.RawChicken) {
+        if (this.survival.eat(food === ItemId.CookedMutton ? 7 : food === ItemId.RawMutton ? 4 : food === ItemId.RawChicken ? 3 : 1)) {
           if (food === ItemId.CookedMutton) this.survival.heal(2)
           this.hotbar.consumeSelected()
           this.scheduleSave()

@@ -7,6 +7,11 @@ Release branch: `presentation-release` tracks GitHub `main`; public Vercel produ
 Recovery checkpoint: 2026-12-02 local `41e4bef` for welcome controls; sheep movement repair verified with typecheck, 166 tests, production build, and focused Chrome natural-motion trace (400 samples, 2.08 blocks traveled, no browser errors). Public Vercel still serves the earlier published build. Unrelated user files remain untouched.
 Development status: green for automated demo paths; physical Escape, mouse feel, and long-session observation remain owner checks. The owner accepts 30 FPS and does not want more frame-rate tuning now.
 
+## 2026-12-02 chickens, Phase 4
+
+- Chickens now spawn deterministically on grassy ground in a small bounded daytime group, share the passive movement controller, and render with original pixel-feather texture, head, beak, comb, legs, pecking motion, and wing flap. They have 3 health, react to hits, and drop one raw chicken and one feather exactly once on death. Raw chicken can restore hunger; both drops have original inventory icons, Spanish display names, and English search aliases.
+- The existing v1 save format accepts chicken defeat IDs and item IDs without migration; older saves remain readable. Unit tests cover grassy spawn, cap, damage/death once, loot mapping, art parts, and save round trip. Typecheck, 171 tests, and production build passed. Isolated Chrome saw a naturally spawned chicken travel 1.37 blocks over 180 samples, both icons loaded, wings moved, and no browser errors. Normal desktop appearance and combat feel remain owner checks. No push or deployment.
+
 ## 2026-12-02 shared passive-animal foundation, Phase 3
 
 - The existing bounded mob update now takes passive-animal body size, health, and walking speed from one profile table. Sheep, chicken, and cow profiles run through the same footprint support, collision, idle, turning, and movement path; chicken/cow spawning and visuals follow in their own phases. A short damage reaction and a 0.35-second visual death animation use existing shared resources. Defeated IDs and drops remain controlled by the existing game path.

@@ -3,6 +3,20 @@ import type { Mob } from '../entities/MobSystem'
 
 type Box = { x: number; y: number; z: number; width: number; height: number; depth: number }
 
+function pixelTexture(base: readonly [number, number, number], fleck: readonly [number, number, number]): THREE.DataTexture {
+  const pixels = new Uint8Array(4 * 4 * 4)
+  for (let index = 0; index < 16; index++) {
+    const color = index % 5 === 0 || index === 6 ? fleck : base
+    pixels.set([...color, 255], index * 4)
+  }
+  const texture = new THREE.DataTexture(pixels, 4, 4)
+  texture.magFilter = THREE.NearestFilter
+  texture.minFilter = THREE.NearestFilter
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.needsUpdate = true
+  return texture
+}
+
 /** Small original block silhouettes; shared GPU resources and a hard entity cap. */
 export class MobVisuals {
   private readonly geometry = new THREE.BoxGeometry(1, 1, 1)
@@ -14,6 +28,10 @@ export class MobVisuals {
   private readonly sheepHoof = new THREE.MeshLambertMaterial({ color: '#302d2c' })
   private readonly zombieSkin = new THREE.MeshLambertMaterial({ color: '#56745c' })
   private readonly zombieCoat = new THREE.MeshLambertMaterial({ color: '#395968' })
+  private readonly chickenTexture = pixelTexture([222, 214, 188], [190, 183, 162])
+  private readonly chickenFeathers = new THREE.MeshLambertMaterial({ map: this.chickenTexture })
+  private readonly chickenBeak = new THREE.MeshLambertMaterial({ color: '#d1a254' })
+  private readonly chickenComb = new THREE.MeshLambertMaterial({ color: '#a14442' })
   private readonly groups = new Map<string, THREE.Group>()
   private readonly dying = new Map<string, { group: THREE.Group; remaining: number }>()
 
@@ -34,6 +52,7 @@ export class MobVisuals {
       const hurt = (mob.hurtTime ?? 0) > 0
       group.scale.setScalar(hurt ? 1 + Math.sin(mob.hurtTime! * 30) * 0.04 : 1)
       if (mob.kind === 'sheep') this.animateSheep(group, mob)
+      if (mob.kind === 'chicken') this.animateChicken(group, mob)
     }
     for (const [id, group] of this.groups) if (!visible.has(id)) {
       this.scene.remove(group)
@@ -71,7 +90,9 @@ export class MobVisuals {
     this.dying.clear()
     this.geometry.dispose()
     for (const material of [this.wool, this.sheepHead, this.sheepMuzzle, this.sheepEye, this.sheepPupil,
-      this.sheepHoof, this.zombieSkin, this.zombieCoat]) material.dispose()
+      this.sheepHoof, this.zombieSkin, this.zombieCoat, this.chickenFeathers, this.chickenBeak,
+      this.chickenComb]) material.dispose()
+    this.chickenTexture.dispose()
   }
 
   private box(group: THREE.Group, name: string, material: THREE.Material, box: Box): void {
@@ -117,12 +138,46 @@ export class MobVisuals {
     hooves.instanceMatrix.needsUpdate = true
   }
 
+  private animateChicken(group: THREE.Group, mob: Mob): void {
+    const flap = mob.moving ? Math.sin(mob.phase * 15) * 0.24 : Math.sin(mob.phase * 2) * 0.025
+    group.getObjectByName('left-wing')!.rotation.z = flap
+    group.getObjectByName('right-wing')!.rotation.z = -flap
+    group.getObjectByName('chicken-head')!.rotation.x = mob.moving ? 0 : Math.max(0, Math.sin(mob.phase * 3)) * 0.18
+  }
+
   private create(kind: Mob['kind']): THREE.Group {
     const group = new THREE.Group()
     group.name = kind
     if (kind === 'zombie') {
       this.box(group, 'coat', this.zombieCoat, { x: 0, y: 0.85, z: 0, width: 0.65, height: 1.25, depth: 0.55 })
       this.box(group, 'head', this.zombieSkin, { x: 0, y: 1.62, z: 0, width: 0.65, height: 0.62, depth: 0.58 })
+      return group
+    }
+
+    if (kind === 'chicken') {
+      this.box(group, 'chicken-body', this.chickenFeathers, { x: 0, y: 0.67, z: 0.09, width: 0.66, height: 0.58, depth: 0.80 })
+      this.box(group, 'tail', this.chickenFeathers, { x: 0, y: 0.85, z: 0.53, width: 0.34, height: 0.38, depth: 0.24 })
+      const head = new THREE.Group()
+      head.name = 'chicken-head'
+      head.position.set(0, 1.04, -0.37)
+      this.box(head, 'face', this.chickenFeathers, { x: 0, y: 0, z: 0, width: 0.44, height: 0.42, depth: 0.40 })
+      this.box(head, 'beak', this.chickenBeak, { x: 0, y: -0.07, z: -0.29, width: 0.25, height: 0.15, depth: 0.22 })
+      this.box(head, 'comb', this.chickenComb, { x: 0, y: 0.25, z: -0.03, width: 0.17, height: 0.22, depth: 0.25 })
+      this.box(head, 'wattle', this.chickenComb, { x: 0, y: -0.22, z: -0.23, width: 0.14, height: 0.16, depth: 0.12 })
+      this.repeated(head, 'eyes', this.sheepPupil, [-0.17, 0.17].map(x =>
+        ({ x, y: 0.03, z: -0.17, width: 0.06, height: 0.08, depth: 0.04 })))
+      group.add(head)
+      for (const [side, x] of [['left', -0.39], ['right', 0.39]] as const) {
+        const wing = new THREE.Group()
+        wing.name = `${side}-wing`
+        wing.position.set(x, 0.76, 0.08)
+        this.box(wing, 'feathers', this.chickenFeathers, { x: 0, y: 0, z: 0, width: 0.19, height: 0.35, depth: 0.48 })
+        group.add(wing)
+      }
+      this.repeated(group, 'legs', this.chickenBeak, [-0.17, 0.17].map(x =>
+        ({ x, y: 0.19, z: 0.11, width: 0.09, height: 0.38, depth: 0.10 })))
+      this.repeated(group, 'feet', this.chickenBeak, [-0.17, 0.17].map(x =>
+        ({ x, y: 0.06, z: -0.02, width: 0.18, height: 0.10, depth: 0.30 })))
       return group
     }
 

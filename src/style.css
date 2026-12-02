@@ -79,6 +79,7 @@ button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
 .slot-color.dark-planks { background-image: url('/assets/items/dark-planks.svg'); }
 .slot-color.wool { background-image: url('/assets/items/wool.svg'); }.slot-color.raw-mutton { background-image: url('/assets/items/raw-mutton.svg'); }.slot-color.cooked-mutton { background-image: url('/assets/items/cooked-mutton.svg'); }.slot-color.rotten-flesh { background-image: url('/assets/items/rotten-flesh.svg'); }
 .slot-color.bed { background-image: url('/assets/items/bed.svg'); }
+.slot-color.raw-chicken { background-image: url('/assets/items/raw-chicken.svg'); }.slot-color.feather { background-image: url('/assets/items/feather.svg'); }
 .slot-color.stone-axe { background-image: url('/assets/items/wooden-axe.png'); }.slot-color.stone-pickaxe { background-image: url('/assets/items/wooden-pickaxe.png'); }.slot-color.stone-sword { background-image: url('/assets/items/wooden-sword.png'); }.slot-color.stone-shovel { background-image: url('/assets/items/wooden-shovel.png'); }.slot-color.stone-hoe { background-image: url('/assets/items/wooden-hoe.png'); }
 .slot-color.stone-axe, .slot-color.stone-pickaxe, .slot-color.stone-sword, .slot-color.stone-shovel, .slot-color.stone-hoe { filter: grayscale(1) brightness(.92) contrast(1.15); }
 .palette-slot small { position: absolute; left: 3px; bottom: 1px; color: #fff; font-size: 9px; }

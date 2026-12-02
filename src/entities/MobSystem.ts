@@ -151,10 +151,19 @@ export class MobSystem {
   private spawnAround(player: Position, night: boolean): void {
     const cx = chunkCoordinate(player.x)
     const cz = chunkCoordinate(player.z)
-    for (let z = cz - 2; z <= cz + 2 && this.mobs.size < MAX_MOBS; z++) for (let x = cx - 2; x <= cx + 2 && this.mobs.size < MAX_MOBS; x++) {
-      const value = hash(this.seed, x, z)
-      const kind: MobKind = night ? 'zombie' : 'sheep'
-      if (value % (night ? 3 : 2) !== 0) continue
+    if (night) this.spawnKind('zombie', 3, cx, cz, player)
+    else {
+      this.spawnKind('sheep', 6, cx, cz, player)
+      this.spawnKind('chicken', 3, cx, cz, player)
+    }
+  }
+
+  private spawnKind(kind: MobKind, limit: number, cx: number, cz: number, player: Position): void {
+    let count = [...this.mobs.values()].filter(mob => mob.kind === kind).length
+    for (let z = cz - 2; z <= cz + 2 && count < limit && this.mobs.size < MAX_MOBS; z++)
+      for (let x = cx - 2; x <= cx + 2 && count < limit && this.mobs.size < MAX_MOBS; x++) {
+      const value = hash(kind === 'sheep' || kind === 'zombie' ? this.seed : `${this.seed}:${kind}`, x, z)
+      if (value % (kind === 'zombie' ? 3 : 2) !== 0) continue
       const id = `${x},${z},${kind}`
       if (this.mobs.has(id) || this.defeated.has(id)) continue
       const px = x * 16 + 3 + value % 10 + 0.5
@@ -167,8 +176,9 @@ export class MobSystem {
         this.world.getBlock(Math.floor(px), ground + 1, Math.floor(pz)) !== BlockId.Air ||
         this.world.getBlock(Math.floor(px), ground + 2, Math.floor(pz)) !== BlockId.Air) continue
       const heading = value / 0xffffffff * Math.PI * 2
-      this.mobs.set(id, { id, kind, x: px, y: ground + 1, z: pz, health: kind === 'sheep' ? 5 : 10,
+      this.mobs.set(id, { id, kind, x: px, y: ground + 1, z: pz, health: kind === 'zombie' ? 10 : PASSIVE_MOB_RULES[kind].health,
         phase: value % 100, attackDelay: 0, heading, desiredHeading: heading, turnTime: 2.5 + value % 3 })
+      count++
     }
   }
 }

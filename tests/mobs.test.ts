@@ -4,6 +4,7 @@ import { World } from '../src/world/World'
 import { BlockId } from '../src/world/blocks'
 import { attackDamage } from '../src/entities/CombatRules'
 import { ItemId } from '../src/items/ItemRegistry'
+import { MOB_DROPS } from '../src/entities/MobLoot'
 
 describe('bounded wildlife and night threats', () => {
   it('spawns sheep by day, zombies at night, and removes zombies at dawn', () => {
@@ -18,6 +19,29 @@ describe('bounded wildlife and night threats', () => {
     expect(mobs.mobs.size).toBeLessThanOrEqual(12)
     mobs.update(1 / 60, player, false)
     expect([...mobs.mobs.values()].some(mob => mob.kind === 'zombie')).toBe(false)
+  })
+
+  it('spawns bounded chickens on grassy terrain and awards their drops once', () => {
+    const world = new World('chicken-flock', 5)
+    world.generateRegion(-3, 3, -3, 3)
+    const mobs = new MobSystem(world, 'chicken-flock')
+    const player = { x: 0.5, y: 18, z: 0.5 }
+    mobs.update(1 / 60, player, false)
+    const chickens = [...mobs.mobs.values()].filter(mob => mob.kind === 'chicken')
+    expect(chickens.length).toBeGreaterThan(0)
+    expect(chickens.length).toBeLessThanOrEqual(3)
+    for (const chicken of chickens) {
+      expect(world.getBlock(Math.floor(chicken.x), chicken.y - 1, Math.floor(chicken.z))).toBe(BlockId.Grass)
+      expect(chicken.health).toBe(PASSIVE_MOB_RULES.chicken.health)
+    }
+    const chicken = chickens[0]
+    const origin = { x: chicken.x - 2, y: chicken.y + 0.8, z: chicken.z }
+    const direction = { x: 1, y: 0, z: 0 }
+    expect(mobs.hit(origin, direction, 3, 2)?.killed).toBe(false)
+    expect(mobs.hit(origin, direction, 3, 1)?.killed).toBe(true)
+    expect(mobs.hit(origin, direction, 3, 1)).toBeNull()
+    expect(MOB_DROPS.chicken).toEqual([ItemId.RawChicken, ItemId.Feather])
+    expect(new MobSystem(world, 'chicken-flock', [...mobs.defeated]).defeated.has(chicken.id)).toBe(true)
   })
 
   it('uses mob hit points only, honors obstruction, and remembers defeats', () => {

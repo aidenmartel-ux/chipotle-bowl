@@ -7,6 +7,8 @@ const COLORS: Partial<Record<ItemId, string>> = {
   [ItemId.RawMutton]: '#b75f62',
   [ItemId.CookedMutton]: '#ad7548',
   [ItemId.RottenFlesh]: '#75835c',
+  [ItemId.RawChicken]: '#c9857a',
+  [ItemId.Feather]: '#e7dfc6',
 }
 const COLOR_VALUES = new Map(Object.entries(COLORS).map(([item, color]) => [Number(item), new THREE.Color(color)]))
 const DEFAULT_COLOR = new THREE.Color('#ffffff')

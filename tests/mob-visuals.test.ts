@@ -52,4 +52,23 @@ describe('mob silhouettes', () => {
     expect(scene.children).toHaveLength(0)
     visuals.dispose()
   })
+
+  it('renders a distinct chicken with a pecking head and animated wings', () => {
+    const scene = new THREE.Scene()
+    const visuals = new MobVisuals(scene)
+    const chicken: Mob = { id: 'chicken', kind: 'chicken', x: 1, y: 18, z: 2, health: 3, phase: 0.4,
+      attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 3, moving: true }
+    visuals.update([chicken])
+    const group = scene.getObjectByName('chicken') as THREE.Group
+    expect(group.getObjectByName('chicken-body')).toBeDefined()
+    for (const part of ['chicken-head', 'beak', 'comb', 'wattle', 'left-wing', 'right-wing', 'feet'])
+      expect(group.getObjectByName(part)).toBeDefined()
+    expect(group.getObjectByName('left-wing')!.rotation.z).not.toBe(0)
+    chicken.moving = false
+    visuals.update([chicken])
+    expect(group.getObjectByName('chicken-head')!.rotation.x).toBeGreaterThan(0)
+    visuals.update([])
+    expect(scene.getObjectByName('chicken')).toBeUndefined()
+    visuals.dispose()
+  })
 })
