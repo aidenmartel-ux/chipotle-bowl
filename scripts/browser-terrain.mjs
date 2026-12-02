@@ -133,7 +133,8 @@ try {
   await freshPage.locator('#play').click()
   await freshPage.waitForFunction(() => document.pointerLockElement instanceof HTMLCanvasElement)
   await freshPage.keyboard.press('Digit1')
-  await freshPage.waitForFunction(() => JSON.parse(localStorage.getItem('chipotle-bowl:save:v1:terrain-fresh') ?? '{}').terrainVersion === 4)
+  await freshPage.waitForFunction(() => JSON.parse(localStorage.getItem('chipotle-bowl:save:v1:terrain-fresh') ?? '{}').terrainVersion === 5)
+  const freshWorldSavedTerrainVersion = await freshPage.evaluate(() => JSON.parse(localStorage.getItem('chipotle-bowl:save:v1:terrain-fresh')).terrainVersion)
   await freshContext.close()
 
   const networkEntrance = landmarks.networkEntrance
@@ -168,7 +169,7 @@ try {
   await caveRun.context.close()
   if (errors.length) throw new Error(`Browser errors: ${errors.join(' | ')}`)
   console.log(JSON.stringify({ landmarks, villageStatus, villageReload, villageGuide, exteriorStatus, enteredStatus, legacyStatus, legacyGuide, caveStart, caveEnd, networkEntrance, networkStart, networkEnd,
-    villageScreenshot, exteriorScreenshot, caveScreenshot, freshWorldSavedTerrainVersion: 4, pageErrors: 0, consoleErrors: 0 }, null, 2))
+    villageScreenshot, exteriorScreenshot, caveScreenshot, freshWorldSavedTerrainVersion, pageErrors: 0, consoleErrors: 0 }, null, 2))
 } finally {
   await browser.close()
 }

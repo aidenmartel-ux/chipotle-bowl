@@ -69,6 +69,53 @@ describe('seeded terrain', () => {
     expect(isSolid(BlockId.Water)).toBe(false)
   })
 
+  it('adds deeper water pockets to new terrain while preserving older pond floors', () => {
+    const older = new World('chipotle-bowl', 4)
+    const newer = new World('chipotle-bowl', 5)
+    const repeated = new World('chipotle-bowl', 5)
+    let deep: { x: number; z: number; floor: number } | null = null
+    let negativeDeep = 0
+    let deepColumns = 0
+    let waterColumns = 0
+    let deepenedColumns = 0
+    let lowestOld = WATER_LEVEL
+    let lowestNew = WATER_LEVEL
+    for (let z = -64; z < 64; z++) {
+      for (let x = -64; x < 64; x++) {
+        const oldFloor = older.surfaceHeight(x, z)
+        const floor = newer.surfaceHeight(x, z)
+        if (oldFloor < WATER_LEVEL) {
+          waterColumns++
+          if (floor < oldFloor) deepenedColumns++
+          lowestOld = Math.min(lowestOld, oldFloor)
+          lowestNew = Math.min(lowestNew, floor)
+        }
+        expect(floor).toBe(repeated.surfaceHeight(x, z))
+        expect(floor).toBeLessThanOrEqual(oldFloor)
+        if (oldFloor >= WATER_LEVEL) expect(floor).toBe(oldFloor)
+        if (WATER_LEVEL - floor < 6) continue
+        deepColumns++
+        deep ??= { x, z, floor }
+        if (x < 0 && z < 0) negativeDeep++
+      }
+    }
+    expect(deep, `Lowest pond floor: old ${lowestOld}, new ${lowestNew}`).not.toBeNull()
+    expect(negativeDeep).toBeGreaterThan(0)
+    expect(deepColumns).toBeGreaterThan(50)
+    expect(deepColumns).toBeLessThan(waterColumns / 2)
+    expect(deepenedColumns).toBeGreaterThan(deepColumns)
+    const { x, z, floor } = deep!
+    newer.generateChunk(chunkCoordinate(x), chunkCoordinate(z))
+    expect(newer.getBlock(x, floor, z)).toBe(BlockId.Sand)
+    for (let y = floor + 1; y <= WATER_LEVEL; y++) {
+      expect(newer.getBlock(x, y, z)).toBe(BlockId.Water)
+      expect(newer.naturalFluidAt(x, y, z)).toBe(BlockId.Water)
+    }
+    older.generateChunk(chunkCoordinate(x), chunkCoordinate(z))
+    expect(older.getBlock(x, older.surfaceHeight(x, z), z)).toBe(BlockId.Sand)
+    expect(older.surfaceHeight(x, z)).toBeGreaterThan(floor)
+  })
+
   it('is stable across generation order and different at another seed', () => {
     const first = new World('bowl-one')
     const reversed = new World('bowl-one')

@@ -2,9 +2,9 @@
 
 Updated: 2026-12-02
 Current milestone: Public demo polish, then deeper water in new worlds
-Verified gameplay commit: `e6599ea` (world-edit save capacity); matching GitHub release snapshot: `7a6a93e`.
-Latest local gameplay checkpoint: `e6599ea` on the preserved development-history branch; `presentation-release` tracks GitHub `main`. Public Vercel production is live.
-Recovery checkpoint: 2026-12-02 typecheck, 163 tests, production build, focused Chrome 100,000-edit capacity route, four-case drop-cap mining, mined-hole safe spawn/reload, dry/water/fatal falls, and final full gameplay smoke passed with zero page or console errors. Unrelated user files remain untouched.
+Preserved development-history commit: `e6599ea` (world-edit save capacity); matching initial GitHub release snapshot: `7a6a93e`.
+Release branch: `presentation-release` tracks GitHub `main`; public Vercel production is live. Use `git log -1` for its newest release checkpoint.
+Recovery checkpoint: 2026-12-02 typecheck, 164 tests, production build, focused deep-water swim/reload, cave/village/legacy Chrome route, and full production-preview gameplay smoke passed with zero page or console errors. Earlier save-cap, fall, and spawn routes also passed. Unrelated user files remain untouched.
 Development status: green for automated demo paths; physical Escape, mouse feel, and long-session observation remain owner checks. The owner accepts 30 FPS and does not want more frame-rate tuning now.
 
 ## 2026-12-02 public release and start-flow polish
@@ -12,6 +12,11 @@ Development status: green for automated demo paths; physical Escape, mouse feel,
 - `https://chipotle-bowl.vercel.app/` served the expected Vite HTML, JavaScript, and item assets. A fresh Chrome session clicked **Enter world**, acquired pointer lock, moved, opened/closed inventory, and reloaded without browser errors. The complete isolated Chrome gameplay smoke then passed against the public URL with 45 item icons, save/reload, crafting, chests, smelting, chunk traversal, and zero page/console errors. The two Vercel branch/deployment aliases redirected to Vercel sign-in, so the production domain is the public play link.
 - The menu's stale `M09`/prototype labels are replaced with competition-ready copy. The start instructions now call for a desktop browser tab. If pointer lock is denied, the menu gives an actionable message about opening a full browser tab and allowing mouse control. A focused production-preview Chrome probe deliberately denied pointer lock, confirmed the message and paused menu, restored permission, clicked again, and entered play with zero errors. Typecheck, 163 tests, and production build passed; no gameplay, save-schema, or dependency change.
 - Owner clarified that the next terrain slice should deepen water only; the mining floor stays unchanged. Additional animals can follow as separate, tested steps.
+
+## 2026-12-02 deeper water in new worlds
+
+- Terrain version 5 deepens occasional columns inside existing low sand ponds without changing their shores, the mining floor, cave rules, or terrain versions 1–4. The new floor is never below Y 4. In a deterministic 128 × 128 sample of the `chipotle-bowl` seed, 123 of 733 old water columns reach at least six blocks of depth; dry columns retain their old height. A regression checks repeated seeds, negative coordinates, solid sand floor, water fill, natural fluid restoration, and old version-4 heights. Save validation accepts version 5 and continues to reject unknown versions; new seeds select version 5 while earlier saves retain their version.
+- A disposable Chrome save placed the player in a six-block-deep version-5 pocket at X -21.5, Z -55.5. Holding Space raised the player from Y 7.0 to Y 10.5 in water, and reload restored the version-5 world and swimming position with zero browser errors. The first QA run reset its own fixture on reload; correcting that test setup made the repeat pass without game-code changes. The existing cave/village/legacy Chrome route passed on the Vite dev server (it imports a TypeScript module directly); the full gameplay smoke passed on the production preview with 45 item icons and zero browser errors. Typecheck, all 164 tests, and production build passed. Normal desktop appearance and shore feel remain owner checks.
 
 ## 2026-12-02 presentation publishing status
 

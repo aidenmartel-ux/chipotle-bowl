@@ -40,7 +40,7 @@ export class World {
   private readonly decoratedCells = new Set<string>()
   private readonly dirtyChunks = new Set<string>()
 
-  constructor(readonly seed: string, readonly terrainVersion: 1 | 2 | 3 | 4 = 1) {
+  constructor(readonly seed: string, readonly terrainVersion: 1 | 2 | 3 | 4 | 5 = 1) {
     this.seedHash = hashSeed(seed)
     this.noise = createNoise2D(seededRandom(this.seedHash))
     this.caves = new CaveTerrain(this.seedHash, (x, z) => this.surfaceHeight(x, z))
@@ -206,7 +206,12 @@ export class World {
   surfaceHeight(x: number, z: number): number {
     const broad = this.noise(x / 54, z / 54) * 6
     const detail = this.noise(x / 21 + 100, z / 21 - 100) * 2.5
-    return Math.max(7, Math.min(WORLD_HEIGHT - 8, Math.floor(17 + broad + detail)))
+    const surface = Math.max(7, Math.min(WORLD_HEIGHT - 8, Math.floor(17 + broad + detail)))
+    if (this.terrainVersion < 5 || surface >= WATER_LEVEL) return surface
+    // Deepen occasional parts of existing ponds without changing their shores.
+    const pocket = this.noise(x / 18 + 733, z / 18 - 479)
+    const depth = Math.min(5, Math.max(0, Math.floor((pocket - 0.02) * 10)))
+    return Math.max(4, surface - depth)
   }
 
   caveEntrance(cellX: number, cellZ: number): CaveEntrance | null {

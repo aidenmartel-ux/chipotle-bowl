@@ -18,7 +18,7 @@ export type SaveData = {
   inventory: HotbarView
   player: Position & { yaw: number; pitch: number }
   worldTimeSeconds?: number
-  terrainVersion?: 1 | 2 | 3 | 4
+  terrainVersion?: 1 | 2 | 3 | 4 | 5
   survival?: SavedSurvival
   loot?: SavedLoot[]
   defeatedMobs?: string[]
@@ -87,7 +87,7 @@ function validSaveData(parsed: unknown, seed: string): parsed is SaveData {
   if (!player || !validPosition(data.player) || !finite(player.yaw) || !finite(player.pitch) ||
     Math.abs(player.yaw) > 100_000 || Math.abs(player.pitch) > Math.PI / 2) return false
   if (data.worldTimeSeconds !== undefined && !validWorldTime(data.worldTimeSeconds)) return false
-  if (data.terrainVersion !== undefined && data.terrainVersion !== 1 && data.terrainVersion !== 2 && data.terrainVersion !== 3 && data.terrainVersion !== 4) return false
+  if (data.terrainVersion !== undefined && data.terrainVersion !== 1 && data.terrainVersion !== 2 && data.terrainVersion !== 3 && data.terrainVersion !== 4 && data.terrainVersion !== 5) return false
   if (data.survival !== undefined && !validSurvival(data.survival)) return false
   if (data.loot !== undefined && (!Array.isArray(data.loot) || data.loot.length > 2000 || !data.loot.every(value => {
     const loot = record(value)

@@ -74,7 +74,9 @@ describe('versioned local saves', () => {
     expect(parseSave(JSON.stringify(network), legacy.seed)).toEqual(network)
     const refined = { ...legacy, terrainVersion: 4 }
     expect(parseSave(JSON.stringify(refined), legacy.seed)).toEqual(refined)
-    expect(parseSave(JSON.stringify({ ...legacy, terrainVersion: 5 }), legacy.seed)).toBeNull()
+    const deeperWater = { ...legacy, terrainVersion: 5 }
+    expect(parseSave(JSON.stringify(deeperWater), legacy.seed)).toEqual(deeperWater)
+    expect(parseSave(JSON.stringify({ ...legacy, terrainVersion: 6 }), legacy.seed)).toBeNull()
   })
 
   it('round trips player survival, loot, and defeated mobs while rejecting malformed additions', () => {

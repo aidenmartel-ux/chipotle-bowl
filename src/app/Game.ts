@@ -114,7 +114,7 @@ export class Game {
     catch { this.saveStore = null; this.saveWarning = 'Local save storage is unavailable.' }
     const loaded = this.saveStore?.load(seed)
     if (loaded?.error) this.saveWarning = loaded.error
-    this.world = new World(seed, loaded?.data?.terrainVersion ?? (loaded?.data ? 1 : 4))
+    this.world = new World(seed, loaded?.data?.terrainVersion ?? (loaded?.data ? 1 : 5))
     this.groundCover = new GroundCover(this.scene, this.world)
     this.clock = new WorldClock(loaded?.data?.worldTimeSeconds)
     this.survival = new SurvivalStats(loaded?.data?.survival)
