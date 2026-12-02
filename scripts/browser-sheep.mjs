@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
 const url = process.env.CHIPOTLE_QA_URL ?? 'http://127.0.0.1:4173'
+const kind = process.env.CHIPOTLE_ANIMAL_KIND ?? 'sheep'
 const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true,
   args: ['--enable-webgl', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 720, height: 520 } })
@@ -12,7 +13,7 @@ page.on('console', message => { if (message.type() === 'error') errors.push(mess
 
 try {
   await page.goto(url, { waitUntil: 'networkidle' })
-  const parts = await page.evaluate(async () => {
+  const parts = await page.evaluate(async kind => {
     const THREE = await import('/@id/three')
     const { MobVisuals } = await import('/src/render/MobVisuals.ts')
     document.body.replaceChildren()
@@ -24,7 +25,7 @@ try {
     sun.position.set(3, 5, 4)
     scene.add(sun)
     const visuals = new MobVisuals(scene)
-    visuals.update([{ id: 'sheep', kind: 'sheep', x: 0, y: 0, z: 0, health: 5, phase: 0, attackDelay: 0,
+    visuals.update([{ id: kind, kind, x: 0, y: 0, z: 0, health: kind === 'cow' ? 7 : kind === 'chicken' ? 3 : 5, phase: 0, attackDelay: 0,
       heading: -Math.PI / 2, desiredHeading: -Math.PI / 2, turnTime: 3 }])
     const camera = new THREE.PerspectiveCamera(38, 720 / 520, 0.1, 100)
     camera.position.set(2.4, 1.7, -3.7)
@@ -33,13 +34,15 @@ try {
     renderer.setSize(720, 520)
     document.body.append(renderer.domElement)
     renderer.render(scene, camera)
-    const group = scene.getObjectByName('sheep')
+    const group = scene.getObjectByName(kind)
     return { parts: group?.children.map(part => part.name), drawCalls: renderer.info.render.calls }
-  })
-  const path = join(tmpdir(), 'chipotle-sheep-visual.png')
+  }, kind)
+  const path = join(tmpdir(), `chipotle-${kind}-visual.png`)
   await page.screenshot({ path })
-  if (!parts.parts?.includes('legs') || !parts.parts?.includes('eyes') || errors.length) {
-    throw new Error(`Sheep render failed: ${JSON.stringify({ parts, errors })}`)
+  const required = kind === 'cow' ? ['cow-body', 'cow-head', 'cow-legs'] :
+    kind === 'chicken' ? ['chicken-body', 'chicken-head', 'legs'] : ['legs', 'eyes']
+  if (!required.every(part => parts.parts?.includes(part)) || errors.length) {
+    throw new Error(`${kind} render failed: ${JSON.stringify({ parts, errors })}`)
   }
   console.log(JSON.stringify({ ...parts, screenshot: path, errors }))
 } finally {

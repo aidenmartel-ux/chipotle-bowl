@@ -106,7 +106,7 @@ try {
     const response = await page.request.get(`${url}/assets/items/${file}.png`)
     if (!response.ok() || !response.headers()['content-type']?.includes('image/png')) throw new Error(`Missing item icon: ${file}`)
   }
-  const svgIcons = ['cobblestone', 'furnace', 'smooth-stone', 'glass', 'lantern', 'chest', 'iron-ore', 'iron-ingot', 'iron-block', 'charcoal', 'stone-bricks', 'sandstone', 'charcoal-block', 'cut-sandstone', 'stone-tiles', 'dark-log', 'dark-leaves', 'dark-planks', 'wool', 'raw-mutton', 'cooked-mutton', 'rotten-flesh', 'bed']
+  const svgIcons = ['cobblestone', 'furnace', 'smooth-stone', 'glass', 'lantern', 'chest', 'iron-ore', 'iron-ingot', 'iron-block', 'charcoal', 'stone-bricks', 'sandstone', 'charcoal-block', 'cut-sandstone', 'stone-tiles', 'dark-log', 'dark-leaves', 'dark-planks', 'wool', 'raw-mutton', 'cooked-mutton', 'rotten-flesh', 'bed', 'raw-chicken', 'feather', 'raw-beef', 'leather']
   for (const file of svgIcons) {
     const response = await page.request.get(`${url}/assets/items/${file}.svg`)
     if (!response.ok() || !response.headers()['content-type']?.includes('image/svg+xml')) throw new Error(`Missing item icon: ${file}`)

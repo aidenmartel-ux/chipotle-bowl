@@ -213,6 +213,67 @@ describe('bounded wildlife and night threats', () => {
     }
   })
 
+  it('carries all passive species across a chunk seam without sinking or duplication', () => {
+    const world = new World('animal-chunk-seam', 5)
+    world.generateRegion(-1, 1, -1, 1)
+    for (let x = 14; x <= 19; x++) for (let z = 0; z < 7; z++) {
+      world.setBlock(x, 34, z, BlockId.Stone)
+      for (let y = 35; y <= 38; y++) world.setBlock(x, y, z, BlockId.Air)
+    }
+    const mobs = new MobSystem(world, 'animal-chunk-seam')
+    for (const [index, kind] of (['sheep', 'chicken', 'cow'] as const).entries()) {
+      mobs.mobs.set(kind, { id: kind, kind, x: 15.5, y: 35, z: 1.5 + index * 2,
+        health: PASSIVE_MOB_RULES[kind].health, phase: 0, attackDelay: 0,
+        heading: 0, desiredHeading: 0, turnTime: 100 })
+    }
+    for (let frame = 0; frame < 150; frame++) {
+      mobs.update(1 / 60, { x: 25, y: 35, z: 3 }, false)
+      for (const kind of ['sheep', 'chicken', 'cow'] as const) {
+        const mob = mobs.mobs.get(kind)!
+        expect(mob.y).toBe(35)
+      }
+      expect(new Set(mobs.mobs.keys()).size).toBe(mobs.mobs.size)
+      expect(mobs.mobs.size).toBeLessThanOrEqual(12)
+    }
+    for (const kind of ['sheep', 'chicken', 'cow'] as const) expect(mobs.mobs.get(kind)!.x).toBeGreaterThan(16)
+  })
+
+  it('keeps passive animals on the bank instead of sinking into deep water', () => {
+    const world = new World('animal-water-bank', 5)
+    world.generateRegion(-1, 1, -1, 1)
+    for (let x = 0; x <= 4; x++) for (let z = 0; z < 7; z++) {
+      world.setBlock(x, 30, z, BlockId.Stone)
+      for (let y = 31; y <= 37; y++) world.setBlock(x, y, z,
+        x === 0 && y === 34 ? BlockId.Stone : x > 0 && y <= 34 ? BlockId.Water : BlockId.Air)
+    }
+    const mobs = new MobSystem(world, 'animal-water-bank')
+    for (const [index, kind] of (['sheep', 'chicken', 'cow'] as const).entries()) {
+      mobs.mobs.set(kind, { id: kind, kind, x: 0.5, y: 35, z: 1.5 + index * 2,
+        health: PASSIVE_MOB_RULES[kind].health, phase: 0, attackDelay: 0,
+        heading: 0, desiredHeading: 0, turnTime: 100 })
+    }
+    for (let frame = 0; frame < 240; frame++) mobs.update(1 / 60, { x: 15, y: 35, z: 3 }, false)
+    for (const kind of ['sheep', 'chicken', 'cow'] as const) {
+      const mob = mobs.mobs.get(kind)!
+      expect(mob.x).toBeLessThan(1 - PASSIVE_MOB_RULES[kind].radius + 0.01)
+      expect(mob.y).toBe(35)
+    }
+  })
+
+  it('keeps a bounded population while repeatedly moving the player across chunks', () => {
+    const world = new World('animal-bounds', 5)
+    world.generateRegion(-5, 5, -5, 5)
+    const mobs = new MobSystem(world, 'animal-bounds')
+    for (let index = 0; index < 20; index++) {
+      const player = { x: index % 2 === 0 ? -25.5 : 25.5, y: 18, z: index % 4 < 2 ? -25.5 : 25.5 }
+      for (let frame = 0; frame < 120; frame++) mobs.update(1 / 60, player, false)
+      expect(mobs.mobs.size).toBeLessThanOrEqual(12)
+      expect([...mobs.mobs.values()].filter(mob => mob.kind === 'sheep').length).toBeLessThanOrEqual(5)
+      expect([...mobs.mobs.values()].filter(mob => mob.kind === 'chicken').length).toBeLessThanOrEqual(3)
+      expect([...mobs.mobs.values()].filter(mob => mob.kind === 'cow').length).toBeLessThanOrEqual(2)
+    }
+  })
+
   it('raises sheep before they enter a higher terrain cell', () => {
     const world = new World('sheep-uphill', 3)
     world.generateRegion(-2, 2, -2, 2)

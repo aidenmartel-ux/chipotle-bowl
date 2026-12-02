@@ -63,6 +63,10 @@ describe('mob silhouettes', () => {
     expect(group.getObjectByName('chicken-body')).toBeDefined()
     for (const part of ['chicken-head', 'beak', 'comb', 'wattle', 'left-wing', 'right-wing', 'feet'])
       expect(group.getObjectByName(part)).toBeDefined()
+    const eye = new THREE.Matrix4()
+    const eyes = group.getObjectByName('eyes') as THREE.InstancedMesh
+    eyes.getMatrixAt(0, eye)
+    expect(eye.elements[14]).toBeLessThan(-0.2) // The face ends at -0.2; eyes must remain visible.
     expect(group.getObjectByName('left-wing')!.rotation.z).not.toBe(0)
     chicken.moving = false
     visuals.update([chicken])

@@ -67,7 +67,8 @@ export class MobSystem {
         const x = mob.x + Math.cos(mob.heading) * speed * dt
         const z = mob.z + Math.sin(mob.heading) * speed * dt
         const groundY = this.footprintSupportTop(x, z, Math.floor(mob.y), radius)
-        if (groundY > 0 && Math.abs(groundY - mob.y) <= 1 && this.canOccupy(x, groundY, z, radius, height)) {
+        if (groundY > 0 && Math.abs(groundY - mob.y) <= 1 &&
+          (!profile || !this.hasWaterBelow(x, z, mob.y, radius)) && this.canOccupy(x, groundY, z, radius, height)) {
           if (groundY > mob.y + 0.1) climbY = groundY
           else { mob.x = x; mob.z = z; mob.moving = true }
         }
@@ -105,6 +106,14 @@ export class MobSystem {
       }
     }
     return top
+  }
+
+  private hasWaterBelow(x: number, z: number, feetY: number, radius: number): boolean {
+    const belowY = Math.floor(feetY - 0.01)
+    for (let cellX = Math.floor(x - radius); cellX <= Math.floor(x + radius); cellX++)
+      for (let cellZ = Math.floor(z - radius); cellZ <= Math.floor(z + radius); cellZ++)
+        if (this.world.getBlock(cellX, belowY, cellZ) === BlockId.Water) return true
+    return false
   }
 
   private canOccupy(x: number, feetY: number, z: number, radius: number, mobHeight: number): boolean {

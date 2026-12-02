@@ -193,7 +193,7 @@ export class MobVisuals {
       this.box(head, 'comb', this.chickenComb, { x: 0, y: 0.25, z: -0.03, width: 0.17, height: 0.22, depth: 0.25 })
       this.box(head, 'wattle', this.chickenComb, { x: 0, y: -0.22, z: -0.23, width: 0.14, height: 0.16, depth: 0.12 })
       this.repeated(head, 'eyes', this.sheepPupil, [-0.17, 0.17].map(x =>
-        ({ x, y: 0.03, z: -0.17, width: 0.06, height: 0.08, depth: 0.04 })))
+        ({ x, y: 0.03, z: -0.23, width: 0.06, height: 0.08, depth: 0.04 })))
       group.add(head)
       for (const [side, x] of [['left', -0.39], ['right', 0.39]] as const) {
         const wing = new THREE.Group()
