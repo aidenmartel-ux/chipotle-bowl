@@ -35,4 +35,21 @@ describe('mob silhouettes', () => {
     expect(scene.children).toHaveLength(0)
     visuals.dispose()
   })
+
+  it('reacts to damage and releases a defeated visual after a short animation', () => {
+    const scene = new THREE.Scene()
+    const visuals = new MobVisuals(scene)
+    const sheep: Mob = { id: 'hit-sheep', kind: 'sheep', x: 2, y: 18, z: 3, health: 1, phase: 0,
+      attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 3, hurtTime: 0.2 }
+    visuals.update([sheep])
+    const group = scene.children[0] as THREE.Group
+    expect(group.scale.x).not.toBe(1)
+    visuals.defeat(sheep)
+    visuals.update([], 0.1)
+    expect(scene.children).toContain(group)
+    expect(group.scale.y).toBeLessThan(1)
+    visuals.update([], 0.3)
+    expect(scene.children).toHaveLength(0)
+    visuals.dispose()
+  })
 })

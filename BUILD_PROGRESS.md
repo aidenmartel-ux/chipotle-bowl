@@ -7,6 +7,11 @@ Release branch: `presentation-release` tracks GitHub `main`; public Vercel produ
 Recovery checkpoint: 2026-12-02 local `41e4bef` for welcome controls; sheep movement repair verified with typecheck, 166 tests, production build, and focused Chrome natural-motion trace (400 samples, 2.08 blocks traveled, no browser errors). Public Vercel still serves the earlier published build. Unrelated user files remain untouched.
 Development status: green for automated demo paths; physical Escape, mouse feel, and long-session observation remain owner checks. The owner accepts 30 FPS and does not want more frame-rate tuning now.
 
+## 2026-12-02 shared passive-animal foundation, Phase 3
+
+- The existing bounded mob update now takes passive-animal body size, health, and walking speed from one profile table. Sheep, chicken, and cow profiles run through the same footprint support, collision, idle, turning, and movement path; chicken/cow spawning and visuals follow in their own phases. A short damage reaction and a 0.35-second visual death animation use existing shared resources. Defeated IDs and drops remain controlled by the existing game path.
+- Typecheck, 168 tests, and production build passed. The synthetic shared-movement regression covers all three animal sizes on flat loaded terrain, and a visual regression checks damage/death cleanup. Chrome sheep combat verified exactly one wool and mutton pickup, sword wear, and zero browser errors. No save format or dependency change; the public build has not been updated.
+
 ## 2026-12-02 sheep movement repair, Phase 2
 
 - A regression reproduced sheep descending while their collision footprint still overlapped the higher terrain block. Vertical support now uses that same footprint; ordinary uphill, downhill, mined-floor, bed, and corner tests still pass. Sheep now occasionally idle and their four legs animate only while walking. Damage and wool/mutton death drops remain unchanged.

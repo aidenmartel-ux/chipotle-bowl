@@ -455,6 +455,7 @@ export class Game {
           this.attackCooldown = 0.45
           if (held === ItemId.WoodenSword || held === ItemId.StoneSword) this.hotbar.damageSelectedTool(held)
           if (hit.killed) {
+            this.mobVisuals.defeat(hit.mob)
             const drops = hit.mob.kind === 'sheep' ? [ItemId.Wool, ItemId.RawMutton] : [ItemId.RottenFlesh]
             for (const item of drops) this.loot.push({ item, x: hit.mob.x, y: hit.mob.y + 0.45, z: hit.mob.z, age: 0 })
             this.onStatus(`${hit.mob.kind === 'sheep' ? 'Sheep' : 'Zombie'} defeated. Collect its drops.`)
@@ -958,7 +959,7 @@ export class Game {
     this.updateTarget()
     this.dropTime += delta
     this.dropInstances.update(this.drops, this.dropTime)
-    this.mobVisuals.update(this.mobs.mobs.values())
+    this.mobVisuals.update(this.mobs.mobs.values(), delta)
     this.lootVisuals.update(this.loot, this.dropTime)
     this.renderer.render(this.scene, this.camera)
     this.animationId = requestAnimationFrame(this.tick)

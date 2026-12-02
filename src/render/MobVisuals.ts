@@ -15,10 +15,11 @@ export class MobVisuals {
   private readonly zombieSkin = new THREE.MeshLambertMaterial({ color: '#56745c' })
   private readonly zombieCoat = new THREE.MeshLambertMaterial({ color: '#395968' })
   private readonly groups = new Map<string, THREE.Group>()
+  private readonly dying = new Map<string, { group: THREE.Group; remaining: number }>()
 
   constructor(private readonly scene: THREE.Scene) {}
 
-  update(mobs: Iterable<Mob>): void {
+  update(mobs: Iterable<Mob>, dt = 1 / 60): void {
     const visible = new Set<string>()
     for (const mob of mobs) {
       visible.add(mob.id)
@@ -30,6 +31,8 @@ export class MobVisuals {
       }
       group.position.set(mob.x, mob.y, mob.z)
       group.rotation.y = -mob.heading - Math.PI / 2
+      const hurt = (mob.hurtTime ?? 0) > 0
+      group.scale.setScalar(hurt ? 1 + Math.sin(mob.hurtTime! * 30) * 0.04 : 1)
       if (mob.kind === 'sheep') this.animateSheep(group, mob)
     }
     for (const [id, group] of this.groups) if (!visible.has(id)) {
@@ -37,6 +40,22 @@ export class MobVisuals {
       group.traverse(part => { if (part instanceof THREE.InstancedMesh) part.dispose() })
       this.groups.delete(id)
     }
+    for (const [id, death] of this.dying) {
+      death.remaining -= dt
+      death.group.scale.y = Math.max(0.08, death.remaining / 0.35)
+      death.group.rotation.z = (1 - Math.max(0, death.remaining) / 0.35) * 0.3
+      if (death.remaining > 0) continue
+      this.scene.remove(death.group)
+      death.group.traverse(part => { if (part instanceof THREE.InstancedMesh) part.dispose() })
+      this.dying.delete(id)
+    }
+  }
+
+  defeat(mob: Mob): void {
+    const group = this.groups.get(mob.id)
+    if (!group) return
+    this.groups.delete(mob.id)
+    this.dying.set(mob.id, { group, remaining: 0.35 })
   }
 
   dispose(): void {
@@ -45,6 +64,11 @@ export class MobVisuals {
       group.traverse(part => { if (part instanceof THREE.InstancedMesh) part.dispose() })
     }
     this.groups.clear()
+    for (const { group } of this.dying.values()) {
+      this.scene.remove(group)
+      group.traverse(part => { if (part instanceof THREE.InstancedMesh) part.dispose() })
+    }
+    this.dying.clear()
     this.geometry.dispose()
     for (const material of [this.wool, this.sheepHead, this.sheepMuzzle, this.sheepEye, this.sheepPupil,
       this.sheepHoof, this.zombieSkin, this.zombieCoat]) material.dispose()

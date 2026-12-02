@@ -5,12 +5,16 @@ import { WORLD_HEIGHT, chunkCoordinate } from '../world/coordinates'
 import { bedHeight, isBedBlock } from '../world/BedBlocks'
 import { raycastBlocks } from '../player/BlockInteraction'
 
-export type MobKind = 'sheep' | 'zombie'
+export type PassiveMobKind = 'sheep' | 'chicken' | 'cow'
+export type MobKind = PassiveMobKind | 'zombie'
 export type Mob = { id: string; kind: MobKind; x: number; y: number; z: number; health: number; phase: number; attackDelay: number; heading: number; desiredHeading: number; turnTime: number; idleTime?: number; moving?: boolean; hurtTime?: number }
 export type MobHit = { mob: Mob; killed: boolean }
 const MAX_MOBS = 12
-const MOB_RADIUS = 0.3
-const MOB_HEIGHT = 2
+export const PASSIVE_MOB_RULES: Record<PassiveMobKind, { radius: number; height: number; speed: number; health: number }> = {
+  sheep: { radius: 0.3, height: 2, speed: 0.45, health: 5 },
+  chicken: { radius: 0.23, height: 1.2, speed: 0.52, health: 3 },
+  cow: { radius: 0.42, height: 1.8, speed: 0.36, health: 7 },
+}
 
 function hash(seed: string, x: number, z: number): number {
   let value = 2166136261
@@ -42,32 +46,35 @@ export class MobSystem {
       mob.hurtTime = Math.max(0, (mob.hurtTime ?? 0) - dt)
       mob.phase += dt
       const chasing = mob.kind === 'zombie' && distance < 13
+      const profile = mob.kind === 'zombie' ? null : PASSIVE_MOB_RULES[mob.kind]
       mob.turnTime -= dt
       if (chasing) mob.desiredHeading = Math.atan2(player.z - mob.z, player.x - mob.x)
       else if (mob.turnTime <= 0) {
         const turn = hash(this.seed, Math.floor(mob.x) + Math.floor(mob.phase / 3), Math.floor(mob.z))
         mob.desiredHeading = turn / 0xffffffff * Math.PI * 2
         mob.turnTime = 2.5 + turn % 3
-        if (mob.kind === 'sheep' && turn % 4 === 0) mob.idleTime = 0.8 + turn % 3 * 0.4
+        if (profile && turn % 4 === 0) mob.idleTime = 0.8 + turn % 3 * 0.4
       }
       mob.idleTime = Math.max(0, (mob.idleTime ?? 0) - dt)
       const difference = Math.atan2(Math.sin(mob.desiredHeading - mob.heading), Math.cos(mob.desiredHeading - mob.heading))
       mob.heading += Math.max(-dt * 1.5, Math.min(dt * 1.5, difference))
-      const speed = chasing ? 1.5 : mob.kind === 'sheep' ? 0.45 : 0.35
+      const speed = chasing ? 1.5 : profile?.speed ?? 0.35
+      const radius = profile?.radius ?? 0.3
+      const height = profile?.height ?? 2
       let climbY: number | null = null
       mob.moving = false
       if (distance > 1.2 && (!mob.idleTime || chasing)) {
         const x = mob.x + Math.cos(mob.heading) * speed * dt
         const z = mob.z + Math.sin(mob.heading) * speed * dt
-        const groundY = this.footprintSupportTop(x, z, Math.floor(mob.y))
-        if (groundY > 0 && Math.abs(groundY - mob.y) <= 1 && this.canOccupy(x, groundY, z)) {
+        const groundY = this.footprintSupportTop(x, z, Math.floor(mob.y), radius)
+        if (groundY > 0 && Math.abs(groundY - mob.y) <= 1 && this.canOccupy(x, groundY, z, radius, height)) {
           if (groundY > mob.y + 0.1) climbY = groundY
           else { mob.x = x; mob.z = z; mob.moving = true }
         }
       }
       // A body can still overlap the upper cell after its center crosses an edge.
       // Resolve resting height from the same footprint used for horizontal collision.
-      const groundY = climbY ?? this.footprintSupportTop(mob.x, mob.z, Math.floor(mob.y))
+      const groundY = climbY ?? this.footprintSupportTop(mob.x, mob.z, Math.floor(mob.y), radius)
       mob.y += Math.max(-dt * 3, Math.min(dt * 3, groundY - mob.y))
       if (chasing && distance < 1.5 && mob.attackDelay === 0) {
         const origin = { x: mob.x, y: mob.y + 0.9, z: mob.z }
@@ -90,20 +97,20 @@ export class MobSystem {
     return 0
   }
 
-  private footprintSupportTop(x: number, z: number, fromY: number): number {
+  private footprintSupportTop(x: number, z: number, fromY: number, radius: number): number {
     let top = 0
-    for (let cellX = Math.floor(x - MOB_RADIUS); cellX <= Math.floor(x + MOB_RADIUS); cellX++) {
-      for (let cellZ = Math.floor(z - MOB_RADIUS); cellZ <= Math.floor(z + MOB_RADIUS); cellZ++) {
+    for (let cellX = Math.floor(x - radius); cellX <= Math.floor(x + radius); cellX++) {
+      for (let cellZ = Math.floor(z - radius); cellZ <= Math.floor(z + radius); cellZ++) {
         top = Math.max(top, this.supportTop(cellX, cellZ, fromY))
       }
     }
     return top
   }
 
-  private canOccupy(x: number, feetY: number, z: number): boolean {
-    for (let cellX = Math.floor(x - MOB_RADIUS); cellX <= Math.floor(x + MOB_RADIUS); cellX++) {
-      for (let cellZ = Math.floor(z - MOB_RADIUS); cellZ <= Math.floor(z + MOB_RADIUS); cellZ++) {
-        for (let cellY = Math.floor(feetY); cellY <= Math.floor(feetY + MOB_HEIGHT - 1e-5); cellY++) {
+  private canOccupy(x: number, feetY: number, z: number, radius: number, mobHeight: number): boolean {
+    for (let cellX = Math.floor(x - radius); cellX <= Math.floor(x + radius); cellX++) {
+      for (let cellZ = Math.floor(z - radius); cellZ <= Math.floor(z + radius); cellZ++) {
+        for (let cellY = Math.floor(feetY); cellY <= Math.floor(feetY + mobHeight - 1e-5); cellY++) {
           if (!this.world.containsCell(cellX, cellY, cellZ)) return false
           const block = this.world.getBlock(cellX, cellY, cellZ)
           if (!isSolid(block)) continue

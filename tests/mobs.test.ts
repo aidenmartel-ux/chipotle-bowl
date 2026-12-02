@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MobSystem, type Mob } from '../src/entities/MobSystem'
+import { MobSystem, PASSIVE_MOB_RULES, type Mob } from '../src/entities/MobSystem'
 import { World } from '../src/world/World'
 import { BlockId } from '../src/world/blocks'
 import { attackDamage } from '../src/entities/CombatRules'
@@ -146,6 +146,28 @@ describe('bounded wildlife and night threats', () => {
     for (let i = 0; i < 10; i++) mobs.update(1 / 60, { x: 15, y, z: 5.5 }, false)
     expect(sheep.x).toBeGreaterThan(5.5)
     expect(sheep.moving).toBe(true)
+  })
+
+  it('applies one terrain-aware movement path to every passive animal size', () => {
+    const world = new World('passive-profiles', 3)
+    world.generateRegion(-1, 1, -1, 1)
+    for (let x = 0; x < 7; x++) for (let z = 0; z < 7; z++) {
+      world.setBlock(x, 34, z, BlockId.Stone)
+      for (let y = 35; y < 39; y++) world.setBlock(x, y, z, BlockId.Air)
+    }
+    const mobs = new MobSystem(world, 'passive-profiles')
+    for (const [index, kind] of (['sheep', 'chicken', 'cow'] as const).entries()) {
+      const mob: Mob = { id: kind, kind, x: 1.5, y: 35, z: 1.5 + index * 1.5, health: PASSIVE_MOB_RULES[kind].health,
+        phase: 0, attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 100 }
+      mobs.mobs.set(kind, mob)
+    }
+    for (let frame = 0; frame < 60; frame++) mobs.update(1 / 60, { x: 12, y: 35, z: 3 }, false)
+    for (const kind of ['sheep', 'chicken', 'cow'] as const) {
+      const mob = mobs.mobs.get(kind)!
+      expect(mob.x).toBeGreaterThan(1.5)
+      expect(mob.y).toBe(35)
+      expect(mob.moving).toBe(true)
+    }
   })
 
   it('raises sheep before they enter a higher terrain cell', () => {
