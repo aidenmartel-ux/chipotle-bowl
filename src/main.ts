@@ -34,6 +34,7 @@ app.innerHTML = `
     <div class="welcome-spanish" lang="es"><p>Es básicamente Minecraft, pero todos los objetos están en español.</p><p>¡Disfruta del juego!</p></div>
     <p class="welcome-translation-label">TRANSLATION</p>
     <div class="welcome-english" lang="en"><p>Welcome to Chipotle Bowl!</p><p>It's basically Minecraft, but all the items are in Spanish. Enjoy the game!</p></div>
+    <button class="welcome-enter" id="welcome-enter" type="button">Enter World →</button>
   </section>
   <div class="crosshair" id="crosshair" aria-hidden="true"></div>
   <div class="mine-progress" id="mine-progress" role="progressbar" aria-label="Mining progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
@@ -75,6 +76,7 @@ const summary = document.querySelector<HTMLElement>('#world-summary')!
 const coordinates = document.querySelector<HTMLElement>('#coordinates')!
 const play = document.querySelector<HTMLButtonElement>('#play')!
 const welcomeMessage = document.querySelector<HTMLElement>('#welcome-message')!
+const welcomeEnter = document.querySelector<HTMLButtonElement>('#welcome-enter')!
 const inventoryPanel = document.querySelector<HTMLElement>('#inventory-panel')!
 const inventoryClose = document.querySelector<HTMLButtonElement>('#inventory-close')!
 const inventoryTitle = document.querySelector<HTMLElement>('#inventory-title')!
@@ -98,7 +100,6 @@ const craftOutput = document.querySelector<HTMLButtonElement>('#craft-output')!
 const mineProgress = document.querySelector<HTMLElement>('#mine-progress')!
 let game: Game | undefined
 let hasPlayed = false
-let welcomePending = false
 let welcomeTimer = 0
 let inventoryOpen = false
 let chestOpen = false
@@ -263,12 +264,11 @@ function hideWelcome(): void {
 function showWelcome(): void {
   hideWelcome()
   welcomeMessage.classList.add('visible')
-  welcomeTimer = window.setTimeout(hideWelcome, 5700)
+  welcomeTimer = window.setTimeout(hideWelcome, 10_000)
 }
 
 function start(seed: string): void {
   hideWelcome()
-  welcomePending = false
   try {
     game?.dispose()
     game = undefined
@@ -281,12 +281,8 @@ function start(seed: string): void {
       (active) => {
         app!.classList.toggle('playing', active)
         if (!active && game) summary.textContent = game.summary
-        if (!active) hideWelcome()
         if (active) {
-          if (welcomePending) {
-            welcomePending = false
-            showWelcome()
-          }
+          hideWelcome()
           inventoryOpen = false
           app!.classList.remove('inventory-open')
           inventoryPanel.setAttribute('aria-hidden', 'true')
@@ -359,9 +355,9 @@ function start(seed: string): void {
         mineProgress.querySelector<HTMLElement>('span')!.style.width = `${percentage}%`
       },
     )
-    welcomePending = true
     summary.textContent = game.summary
     summary.classList.remove('error')
+    showWelcome()
   } catch (error) {
     console.error(error)
     summary.textContent = 'Unable to start the 3D view. Check that WebGL is available and reload.'
@@ -379,9 +375,20 @@ form.addEventListener('submit', (event) => {
 })
 
 play.addEventListener('click', () => {
+  hideWelcome()
   game?.requestStart()
   if (!game && !hasPlayed) summary.textContent = 'World is unavailable. Reload to try again.'
 })
+welcomeEnter.addEventListener('click', () => {
+  hideWelcome()
+  game?.requestStart()
+})
+window.addEventListener('keydown', (event) => {
+  if (event.code !== 'Escape' || !welcomeMessage.classList.contains('visible')) return
+  event.preventDefault()
+  event.stopImmediatePropagation()
+  hideWelcome()
+}, { capture: true })
 
 inventoryClose.addEventListener('click', closeInventoryAndResume)
 recipeModeButton.addEventListener('click', () => setCraftingMode('recipes'))

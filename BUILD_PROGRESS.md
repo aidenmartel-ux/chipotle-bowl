@@ -1,11 +1,16 @@
 # Chipotle Bowl — Build Progress
 
 Updated: 2026-12-02
-Current milestone: Bilingual world-entry welcome (public release)
+Current milestone: Welcome controls and passive-animal movement (local development)
 Preserved development-history commit: `e6599ea` (world-edit save capacity); matching initial GitHub release snapshot: `7a6a93e`.
 Release branch: `presentation-release` tracks GitHub `main`; public Vercel production is live. Use `git log -1` for its newest release checkpoint.
 Recovery checkpoint: 2026-12-02 typecheck, 164 tests, production build, focused Chrome welcome behavior and small-screen fit, full production-preview gameplay smoke, and focused public Vercel welcome QA passed with zero page or console errors. Earlier deep-water, save-cap, fall, and spawn routes also passed. Unrelated user files remain untouched.
 Development status: green for automated demo paths; physical Escape, mouse feel, and long-session observation remain owner checks. The owner accepts 30 FPS and does not want more frame-rate tuning now.
+
+## 2026-12-02 welcome controls, Phase 1
+
+- The bilingual announcement now opens when a world is loaded, before pointer lock. One visible **Enter World** button dismisses it and starts gameplay in the same click. Escape dismisses it while leaving the menu available; the 10-second timer auto-dismisses it. The ordinary **Enter world** menu button also remains usable. The panel is removed before pointer lock so its button cannot mine or place a block, and it never reappears on Resume. Loading a saved world shows it again. Spanish and English copy stays unchanged; there is still one overlay element.
+- Focused Chrome QA checked button, Escape, timeout, saved-world reload, no repeat on Resume, movement after entry, and a 375 × 600 layout. Typecheck, 164 tests, production build, and the full production-preview Chrome gameplay smoke passed with zero page/console errors. Physical Escape remains owner QA. This phase is local-only and has not been pushed or deployed.
 
 ## 2026-12-02 bilingual world-entry welcome
 
