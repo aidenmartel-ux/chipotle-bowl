@@ -71,4 +71,23 @@ describe('mob silhouettes', () => {
     expect(scene.getObjectByName('chicken')).toBeUndefined()
     visuals.dispose()
   })
+
+  it('renders a distinct cow with four legs, a face, horns, and grazing motion', () => {
+    const scene = new THREE.Scene()
+    const visuals = new MobVisuals(scene)
+    const cow: Mob = { id: 'cow', kind: 'cow', x: 1, y: 18, z: 2, health: 7, phase: 1,
+      attackDelay: 0, heading: 0, desiredHeading: 0, turnTime: 3, moving: false }
+    visuals.update([cow])
+    const group = scene.getObjectByName('cow') as THREE.Group
+    for (const part of ['cow-body', 'cow-head', 'muzzle', 'nostrils', 'eyes', 'horns', 'cow-legs', 'cow-hooves', 'tail'])
+      expect(group.getObjectByName(part)).toBeDefined()
+    expect((group.getObjectByName('cow-legs') as THREE.InstancedMesh).count).toBe(4)
+    expect(group.getObjectByName('cow-head')!.rotation.x).toBeGreaterThan(0)
+    cow.moving = true
+    visuals.update([cow])
+    expect(group.getObjectByName('cow-head')!.rotation.x).toBe(0)
+    visuals.update([])
+    expect(scene.getObjectByName('cow')).toBeUndefined()
+    visuals.dispose()
+  })
 })

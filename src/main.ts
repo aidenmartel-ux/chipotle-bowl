@@ -130,7 +130,7 @@ function updateRecipeVisibility(): void {
 }
 
 function itemClass(item: number): string {
-  return ['', 'grass', 'dirt', 'stone', 'sand', 'log', 'leaves', 'planks', 'stick', 'axe', 'pickaxe', 'sword', 'shovel', 'hoe', 'workbench', 'cobblestone', 'stone-axe', 'stone-pickaxe', 'stone-sword', 'stone-shovel', 'stone-hoe', 'furnace', 'smooth-stone', 'glass', 'lantern', 'chest', 'iron-ore', 'iron-ingot', 'iron-pickaxe', 'iron-axe', 'iron-shovel', 'iron-block', 'charcoal', 'stone-bricks', 'sandstone', 'charcoal-block', 'cut-sandstone', 'stone-tiles', 'dark-log', 'dark-leaves', 'dark-planks', 'wool', 'raw-mutton', 'cooked-mutton', 'rotten-flesh', 'bed', 'raw-chicken', 'feather'][item] ?? 'empty'
+  return ['', 'grass', 'dirt', 'stone', 'sand', 'log', 'leaves', 'planks', 'stick', 'axe', 'pickaxe', 'sword', 'shovel', 'hoe', 'workbench', 'cobblestone', 'stone-axe', 'stone-pickaxe', 'stone-sword', 'stone-shovel', 'stone-hoe', 'furnace', 'smooth-stone', 'glass', 'lantern', 'chest', 'iron-ore', 'iron-ingot', 'iron-pickaxe', 'iron-axe', 'iron-shovel', 'iron-block', 'charcoal', 'stone-bricks', 'sandstone', 'charcoal-block', 'cut-sandstone', 'stone-tiles', 'dark-log', 'dark-leaves', 'dark-planks', 'wool', 'raw-mutton', 'cooked-mutton', 'rotten-flesh', 'bed', 'raw-chicken', 'feather', 'raw-beef', 'leather'][item] ?? 'empty'
 }
 
 function renderChest(): void {

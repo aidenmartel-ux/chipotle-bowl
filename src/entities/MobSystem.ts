@@ -153,8 +153,9 @@ export class MobSystem {
     const cz = chunkCoordinate(player.z)
     if (night) this.spawnKind('zombie', 3, cx, cz, player)
     else {
-      this.spawnKind('sheep', 6, cx, cz, player)
+      this.spawnKind('sheep', 5, cx, cz, player)
       this.spawnKind('chicken', 3, cx, cz, player)
+      this.spawnKind('cow', 2, cx, cz, player)
     }
   }
 

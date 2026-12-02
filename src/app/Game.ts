@@ -471,8 +471,8 @@ export class Game {
       this.clearMining()
     } else {
       const food = this.hotbar.selectedStack?.item
-      if (food === ItemId.RawMutton || food === ItemId.CookedMutton || food === ItemId.RottenFlesh || food === ItemId.RawChicken) {
-        if (this.survival.eat(food === ItemId.CookedMutton ? 7 : food === ItemId.RawMutton ? 4 : food === ItemId.RawChicken ? 3 : 1)) {
+      if (food === ItemId.RawMutton || food === ItemId.CookedMutton || food === ItemId.RottenFlesh || food === ItemId.RawChicken || food === ItemId.RawBeef) {
+        if (this.survival.eat(food === ItemId.CookedMutton ? 7 : food === ItemId.RawMutton || food === ItemId.RawBeef ? 4 : food === ItemId.RawChicken ? 3 : 1)) {
           if (food === ItemId.CookedMutton) this.survival.heal(2)
           this.hotbar.consumeSelected()
           this.scheduleSave()

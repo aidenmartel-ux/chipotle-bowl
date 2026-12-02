@@ -44,6 +44,25 @@ describe('bounded wildlife and night threats', () => {
     expect(new MobSystem(world, 'chicken-flock', [...mobs.defeated]).defeated.has(chicken.id)).toBe(true)
   })
 
+  it('spawns bounded cows on grass and awards beef and leather once', () => {
+    const world = new World('cow-herd', 5)
+    world.generateRegion(-3, 3, -3, 3)
+    const mobs = new MobSystem(world, 'cow-herd')
+    mobs.update(1 / 60, { x: 0.5, y: 18, z: 0.5 }, false)
+    const cows = [...mobs.mobs.values()].filter(mob => mob.kind === 'cow')
+    expect(cows.length).toBeGreaterThan(0)
+    expect(cows.length).toBeLessThanOrEqual(2)
+    const cow = cows[0]
+    expect(world.getBlock(Math.floor(cow.x), cow.y - 1, Math.floor(cow.z))).toBe(BlockId.Grass)
+    expect(cow.health).toBe(PASSIVE_MOB_RULES.cow.health)
+    const origin = { x: cow.x - 2, y: cow.y + 0.8, z: cow.z }
+    const direction = { x: 1, y: 0, z: 0 }
+    for (let hit = 1; hit <= 7; hit++) expect(mobs.hit(origin, direction, 3, 1)?.killed).toBe(hit === 7)
+    expect(mobs.hit(origin, direction, 3, 1)).toBeNull()
+    expect(MOB_DROPS.cow).toEqual([ItemId.RawBeef, ItemId.Leather])
+    expect(new MobSystem(world, 'cow-herd', [...mobs.defeated]).defeated.has(cow.id)).toBe(true)
+  })
+
   it('uses mob hit points only, honors obstruction, and remembers defeats', () => {
     const world = new World('mob-combat', 3)
     world.generateRegion(-2, 2, -2, 2)

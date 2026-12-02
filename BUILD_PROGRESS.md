@@ -7,6 +7,11 @@ Release branch: `presentation-release` tracks GitHub `main`; public Vercel produ
 Recovery checkpoint: 2026-12-02 local `41e4bef` for welcome controls; sheep movement repair verified with typecheck, 166 tests, production build, and focused Chrome natural-motion trace (400 samples, 2.08 blocks traveled, no browser errors). Public Vercel still serves the earlier published build. Unrelated user files remain untouched.
 Development status: green for automated demo paths; physical Escape, mouse feel, and long-session observation remain owner checks. The owner accepts 30 FPS and does not want more frame-rate tuning now.
 
+## 2026-12-02 cows, Phase 5
+
+- Cows now spawn in a small deterministic grassy daytime group alongside sheep and chickens. The combined daytime target is at most 10 animals within the global 12-mob cap, leaving room for nighttime zombies. Cows use the shared terrain movement and 7 health, render with an original dark mottled hide, muzzle, horns, legs, and grazing head motion, and drop raw beef plus leather once. Both item names are Spanish, have English search aliases and original icons, and raw beef restores hunger.
+- Existing save v1 accepts cow defeat IDs and both loot IDs; older saves remain compatible. Typecheck, 174 tests, and production build passed. Chrome saw a naturally spawned cow travel 0.96 blocks over 180 samples, the model and both item icons loaded, and zero browser errors. The first QA assertion missed nested horns in the model hierarchy; correcting the test inspection passed without a game-code change. Physical art/animal feel remains owner review. Local-only; no push or deployment.
+
 ## 2026-12-02 chickens, Phase 4
 
 - Chickens now spawn deterministically on grassy ground in a small bounded daytime group, share the passive movement controller, and render with original pixel-feather texture, head, beak, comb, legs, pecking motion, and wing flap. They have 3 health, react to hits, and drop one raw chicken and one feather exactly once on death. Raw chicken can restore hunger; both drops have original inventory icons, Spanish display names, and English search aliases.

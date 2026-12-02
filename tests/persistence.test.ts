@@ -100,6 +100,14 @@ describe('versioned local saves', () => {
     expect(parseSave(JSON.stringify(snapshot('old-save')), 'old-save')).toEqual(snapshot('old-save'))
   })
 
+  it('restores cow loot and defeats in the existing v1 save format', () => {
+    const save = snapshot('cow-save')
+    save.loot = [{ item: ItemId.RawBeef, x: 3.5, y: 18, z: -2.5, age: 2 },
+      { item: ItemId.Leather, x: 3.5, y: 18, z: -2.5, age: 2 }]
+    save.defeatedMobs = ['2,-1,cow']
+    expect(parseSave(JSON.stringify(save), save.seed)).toEqual(save)
+  })
+
   it('rejects malformed, incompatible, and oversized save data without partial restoration', () => {
     const good = snapshot()
     expect(parseSave('{', good.seed)).toBeNull()
