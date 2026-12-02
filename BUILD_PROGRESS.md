@@ -1,11 +1,17 @@
 # Chipotle Bowl — Build Progress
 
 Updated: 2026-12-02
-Current milestone: El Empleado final ambient character (local development)
+Current milestone: El Empleado public release verification
 Preserved development-history commit: `e6599ea` (world-edit save capacity); matching initial GitHub release snapshot: `7a6a93e`.
 Release branch: `presentation-release` tracks GitHub `main`; public Vercel production is live. Use `git log -1` for its newest release checkpoint.
-Recovery checkpoint: 2026-12-02 local animal-reliability checkpoint `3b7402f`, followed by the current El Empleado checkpoint (`git log -1`). Typecheck, 185 tests, production build, full production-preview Chrome gameplay smoke, dedicated follower Chrome routes, and save-integrity QA passed. Public Vercel still serves the earlier published build. Unrelated user files remain untouched.
+Recovery checkpoint: 2026-12-02 El Empleado game checkpoint `7b2eab3` on GitHub `main` and local `presentation-release`. Typecheck, 185 tests, production build, full production-preview Chrome gameplay smoke, dedicated follower Chrome routes, and save-integrity QA passed. The public Vercel site serves the matching production bundle and passed the full Chrome gameplay smoke. Unrelated user files remain untouched.
 Development status: green for automated demo paths; physical Escape, mouse feel, and long-session observation remain owner checks. The owner accepts 30 FPS and does not want more frame-rate tuning now.
+
+## 2026-12-02 public El Empleado release
+
+- With owner authorization, fast-forwarded GitHub `main` from `c6e45a3` to the verified game checkpoint `7b2eab3`. Vercel at `https://chipotle-bowl.vercel.app/` served the same hashed JavaScript and CSS assets as the tested local production build (`index-ttPxC8qF.js` and `index-CknmuL0s.css`).
+- The full Chrome gameplay smoke ran against that public URL and passed WebGL startup, pointer lock, movement, jumping/gravity, mining/pickup/placement, inventory/crafting, smelting, chest transfers, chunk traversal, save/reload, 49 item icons, and zero page/console errors. The public smoke did not separately measure follower motion; dedicated follower QA and frame measurements were run against the matching local build. Physical Escape, visual feel, and long-session travel remain owner checks.
+- Recommended next small task: owner playtest of El Empleado around trees and village walls on the public URL, then fix only reproducible defects. The two unrelated untracked files remain untouched.
 
 ## 2026-12-02 El Empleado ambient follower
 
