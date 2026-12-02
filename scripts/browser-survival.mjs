@@ -35,8 +35,13 @@ try {
   const food = await open(fixture(basePlayer, 400, { health: 14, hunger: 5, sprintExhaustion: 0, starvationTime: 0 }, 42))
   const initialBars = await food.page.evaluate(() => ({ health: document.querySelector('#health-bar')?.getAttribute('aria-valuenow'),
     hunger: document.querySelector('#hunger-bar')?.getAttribute('aria-valuenow'),
+    healthLabel: document.querySelector('#health-bar')?.getAttribute('aria-label'),
+    hungerLabel: document.querySelector('#hunger-bar')?.getAttribute('aria-label'),
+    labels: [...document.querySelectorAll('.survival-stat > span')].map(label => label.textContent),
     visible: getComputedStyle(document.querySelector('#survival-bars')).display !== 'none' }))
-  if (initialBars.health !== '14' || initialBars.hunger !== '5' || !initialBars.visible) throw new Error(`Survival bars did not show saved values: ${JSON.stringify(initialBars)}`)
+  if (initialBars.health !== '14' || initialBars.hunger !== '5' || !initialBars.visible ||
+    initialBars.healthLabel !== 'Salud' || initialBars.hungerLabel !== 'Hambre' ||
+    initialBars.labels.join(',') !== 'SALUD,HAMBRE') throw new Error(`Survival bars did not show Spanish labels and saved values: ${JSON.stringify(initialBars)}`)
   await food.page.setViewportSize({ width: 375, height: 600 })
   const compact = await food.page.evaluate(() => {
     const bounds = selector => {

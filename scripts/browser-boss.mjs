@@ -43,7 +43,8 @@ try {
   await page.locator('#seed-form button').click()
   await page.locator('#play').click()
   await page.waitForFunction(() => document.pointerLockElement instanceof HTMLCanvasElement)
-  await page.waitForFunction(() => window.__qaBoss?.health === 18 && document.querySelector('#boss-bar')?.getAttribute('aria-valuenow') === '18')
+  await page.waitForFunction(() => window.__qaBoss?.health === 18)
+  if (await page.locator('#boss-bar').count() !== 0) throw new Error('Boss health was exposed in the gameplay HUD')
   await page.locator('canvas').dispatchEvent('mousedown', { button: 0 })
   await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) ?? '{}').boss?.health === 9, key, { timeout: 5000 })
   await page.reload({ waitUntil: 'networkidle' })
@@ -52,14 +53,15 @@ try {
   await page.locator('#seed-form button').click()
   await page.locator('#play').click()
   await page.waitForFunction(() => document.pointerLockElement instanceof HTMLCanvasElement)
-  await page.waitForFunction(() => window.__qaBoss?.health === 9 && document.querySelector('#boss-bar')?.getAttribute('aria-valuenow') === '9')
+  await page.waitForFunction(() => window.__qaBoss?.health === 9)
+  if (await page.locator('#boss-bar').count() !== 0) throw new Error('Boss health was exposed after reload')
   await page.locator('canvas').dispatchEvent('mousedown', { button: 0 })
   await page.locator('canvas').dispatchEvent('mousedown', { button: 0 })
   await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) ?? '{}').boss?.defeated === true, key, { timeout: 5000 })
-  const defeated = await page.evaluate(key => ({ save: JSON.parse(localStorage.getItem(key)), barHidden: document.querySelector('#boss-bar')?.hidden,
+  const defeated = await page.evaluate(key => ({ save: JSON.parse(localStorage.getItem(key)),
     npcCount: [...document.querySelectorAll('canvas')].length }), key)
   if (defeated.save.boss.health !== 0 || defeated.save.inventory.slots[0]?.durability !== 248 ||
-    defeated.save.loot.filter(drop => drop.item === 51).length !== 1 || !defeated.barHidden)
+    defeated.save.loot.filter(drop => drop.item === 51).length !== 1)
     throw new Error(`Boss combat failed: ${JSON.stringify(defeated)}`)
   await page.keyboard.down('KeyW')
   try {
@@ -74,8 +76,8 @@ try {
   await page.locator('#play').click()
   await page.waitForFunction(() => document.pointerLockElement instanceof HTMLCanvasElement)
   await page.waitForTimeout(700)
-  const reloaded = await page.evaluate(key => ({ save: JSON.parse(localStorage.getItem(key)), barHidden: document.querySelector('#boss-bar')?.hidden }), key)
-  if (!reloaded.save.boss?.defeated || !reloaded.barHidden ||
+  const reloaded = await page.evaluate(key => ({ save: JSON.parse(localStorage.getItem(key)), bossHudCount: document.querySelectorAll('#boss-bar').length }), key)
+  if (!reloaded.save.boss?.defeated || reloaded.bossHudCount !== 0 ||
     ![...reloaded.save.inventory.slots, ...reloaded.save.inventory.inventory].some(stack => stack?.item === 51))
     throw new Error(`Boss defeat did not persist: ${JSON.stringify(reloaded)}`)
   if (errors.length) throw new Error(`Chrome errors: ${errors.join(' | ')}`)

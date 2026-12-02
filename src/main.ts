@@ -37,14 +37,13 @@ app.innerHTML = `
     <button class="welcome-enter" id="welcome-enter" type="button">Enter World →</button>
   </section>
   <div class="crosshair" id="crosshair" aria-hidden="true"></div>
-  <div class="boss-bar" id="boss-bar" role="progressbar" aria-label="Herobrine health" aria-valuemin="0" aria-valuemax="150" aria-valuenow="150" hidden><strong>HEROBRINE</strong><span class="boss-track"><span id="boss-fill"></span></span><small id="boss-health">150 / 150</small></div>
   <div class="mine-progress" id="mine-progress" role="progressbar" aria-label="Mining progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
   <div class="block-palette" id="block-palette" aria-label="Eight-slot hotbar">
     ${Array.from({ length: 8 }, (_, slot) => `<div class="palette-slot${slot === 0 ? ' selected' : ''}" data-slot="${slot}"><span class="slot-color empty"></span><b class="slot-count"></b><small>${slot + 1}</small></div>`).join('')}
   </div>
   <div class="survival-bars" id="survival-bars" aria-label="Player survival">
-    <div class="survival-stat"><span>HEALTH</span><div class="survival-track health-track" id="health-bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"><span id="health-fill"></span></div><b id="health-value">20 / 20</b></div>
-    <div class="survival-stat"><span>HUNGER</span><div class="survival-track hunger-track" id="hunger-bar" role="progressbar" aria-label="Hunger" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"><span id="hunger-fill"></span></div><b id="hunger-value">20 / 20</b></div>
+    <div class="survival-stat"><span>SALUD</span><div class="survival-track health-track" id="health-bar" role="progressbar" aria-label="Salud" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"><span id="health-fill"></span></div><b id="health-value">20 / 20</b></div>
+    <div class="survival-stat"><span>HAMBRE</span><div class="survival-track hunger-track" id="hunger-bar" role="progressbar" aria-label="Hambre" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"><span id="hunger-fill"></span></div><b id="hunger-value">20 / 20</b></div>
   </div>
   <div class="play-hud" id="play-hud"><span>SURVIVAL WORLD</span><span id="coordinates"></span></div>
   <section class="inventory-panel" id="inventory-panel" aria-label="Inventory and crafting" aria-hidden="true">
@@ -79,9 +78,6 @@ const form = document.querySelector<HTMLFormElement>('#seed-form')!
 const seedInput = document.querySelector<HTMLInputElement>('#seed')!
 const summary = document.querySelector<HTMLElement>('#world-summary')!
 const coordinates = document.querySelector<HTMLElement>('#coordinates')!
-const bossBar = document.querySelector<HTMLElement>('#boss-bar')!
-const bossFill = document.querySelector<HTMLElement>('#boss-fill')!
-const bossHealth = document.querySelector<HTMLElement>('#boss-health')!
 const healthBar = document.querySelector<HTMLElement>('#health-bar')!
 const healthFill = document.querySelector<HTMLElement>('#health-fill')!
 const healthValue = document.querySelector<HTMLElement>('#health-value')!
@@ -367,12 +363,6 @@ function start(seed: string): void {
         mineProgress.setAttribute('aria-valuetext', progress > 0 ? `${percentage}% of ${duration.toFixed(2)} seconds` : 'Idle')
         mineProgress.dataset.durationSeconds = duration.toFixed(2)
         mineProgress.querySelector<HTMLElement>('span')!.style.width = `${percentage}%`
-      },
-      (health, maximum, visible) => {
-        bossBar.hidden = !visible
-        bossBar.setAttribute('aria-valuenow', String(health))
-        bossFill.style.width = `${health / maximum * 100}%`
-        bossHealth.textContent = `${health} / ${maximum}`
       },
       (health, hunger) => {
         healthBar.setAttribute('aria-valuenow', String(health))

@@ -8,7 +8,7 @@ import { bedDirectionFromYaw, bedHeadCell, bedHeight, bedPartner, isBedBlock, re
 import { BLOCK_NAMES, BlockId, type SolidBlock } from '../world/blocks'
 import { DroppedBlock } from '../entities/DroppedBlock'
 import { MobSystem } from '../entities/MobSystem'
-import { BOSS_MAX_HEALTH, ElEmpleado } from '../entities/ElEmpleado'
+import { ElEmpleado } from '../entities/ElEmpleado'
 import { MOB_DROPS, MOB_NAMES } from '../entities/MobLoot'
 import { attackDamage } from '../entities/CombatRules'
 import { Hotbar, type HotbarView, type ItemStack } from '../items/Hotbar'
@@ -113,7 +113,6 @@ export class Game {
     private readonly onHotbarChange: (view: HotbarView) => void,
     private readonly onInventoryRequest: (station: 'personal' | 'workbench' | 'furnace' | 'chest') => void,
     private readonly onMiningProgress: (progress: number, duration: number) => void = () => {},
-    private readonly onBossChange: (health: number, maximum: number, visible: boolean) => void = () => {},
     private readonly onSurvivalChange: (health: number, hunger: number) => void = () => {},
   ) {
     performance.mark('chipotle-game-start')
@@ -240,7 +239,6 @@ export class Game {
     this.resize()
     this.reportHotbar()
     this.reportStatus()
-    this.reportBoss()
     performance.mark('chipotle-game-ready')
     this.animationId = requestAnimationFrame(this.tick)
   }
@@ -490,7 +488,6 @@ export class Game {
             }
             this.scheduleSave()
             this.reportHotbar()
-            this.reportBoss()
             return
           }
         }
@@ -727,12 +724,6 @@ export class Game {
 
   private reportHotbar(): void {
     this.onHotbarChange(this.hotbar.view)
-  }
-
-  private reportBoss(): void {
-    const state = this.follower.state
-    const near = !!state && Math.hypot(state.x - this.player.position.x, state.z - this.player.position.z) <= 24
-    this.onBossChange(this.follower.health, BOSS_MAX_HEALTH, !this.follower.defeated && (near || this.follower.engaged))
   }
 
   private streamAroundPlayer(): void {
@@ -977,7 +968,6 @@ export class Game {
       this.statusTimer += delta
       if (this.statusTimer > 0.25) {
         this.reportStatus()
-        this.reportBoss()
         this.statusTimer = 0
       }
       this.autosaveTimer += delta
